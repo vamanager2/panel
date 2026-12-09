@@ -37,10 +37,13 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('database', Database::class);
 
         $this->routes(function () {
-            // VAManager 2.0 Linux node installer: curl -sSL https://<panel>/install-node.sh | sudo bash
+            // VAManager 2.0 node installers: curl -sSL https://<panel>/install-node.sh | sudo bash
+            // (Linux) and /download/node-windows (Windows).
             // Public, and registered before the web routes so the frontend's catch-all
-            // route does not swallow it.
+            // route does not swallow them.
             Route::get('/install-node.sh', \Pterodactyl\Http\Controllers\Base\InstallScriptController::class)
+                ->middleware('throttle:60,1');
+            Route::get('/download/node-windows', \Pterodactyl\Http\Controllers\Base\WindowsInstallerController::class)
                 ->middleware('throttle:60,1');
 
             Route::middleware('web')->group(function () {

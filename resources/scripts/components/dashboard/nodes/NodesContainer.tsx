@@ -83,11 +83,21 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
                     <SpinnerOverlay visible={isSubmitting} />
                     <ol css={tw`text-sm text-neutral-300 list-decimal pl-5 mb-6 space-y-1`}>
                         <li>
-                            Install <Code>vamanager2-node</Code> on the machine and start it.
+                            Install the node on the machine.
+                            <div css={tw`mt-1`}>
+                                Linux: <Code dark>curl -sSL {window.location.origin}/install-node.sh | sudo bash</Code>
+                            </div>
+                            <div css={tw`mt-1`}>
+                                Windows 10/11:{' '}
+                                <a href={'/download/node-windows'} css={tw`text-primary-300 underline`}>
+                                    download the installer
+                                </a>
+                                .
+                            </div>
                         </li>
                         <li>
-                            It shows a pairing code in its Setup Mode page (port 8099) or in{' '}
-                            <Code>vamanager2-node status</Code>.
+                            The installer shows a pairing code. You also find it in the tray icon on Windows, with{' '}
+                            <Code>vamanager2-node status</Code> on Linux, or on the node&apos;s setup page (port 8099).
                         </li>
                         <li>Enter the code here. It is valid for 15 minutes and works once.</li>
                     </ol>
