@@ -27,10 +27,15 @@ class FileUploadController extends ClientApiController
      */
     public function __invoke(UploadFileRequest $request, Server $server): JsonResponse
     {
+        $url = $this->getUploadUrl($server, $request->user());
+
         return new JsonResponse([
             'object' => 'signed_url',
             'attributes' => [
-                'url' => $this->getUploadUrl($server, $request->user()),
+                'url' => $url,
+                // Chunked, resumable uploads (needed behind Cloudflare's 100 MB body limit).
+                // The token is single use: it is spent by whichever URL is used first.
+                'session_url' => str_replace('/upload/file?', '/upload/session?', $url),
             ],
         ]);
     }
