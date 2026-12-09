@@ -304,6 +304,21 @@ class Node extends Model implements Identifiable
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\User, $this>
      */
+    /**
+     * Relay mappings are removed with the node (foreign key); clean up what they created
+     * on the Pangolin server first.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Node $node) {
+            $resources = $node->relayMappings()->where('provider', self::RELAY_PANGOLIN)->whereNotNull('remote_ref')
+                ->pluck('remote_ref')->map(fn ($ref) => (int) $ref)->all();
+            if (!empty($resources) || !empty($node->relay_site_id)) {
+                \Pterodactyl\Jobs\RemovePangolinResourcesJob::dispatch($resources, $node->relay_site_id)->afterCommit();
+            }
+        });
+    }
+
     public function relayMappings(): HasMany
     {
         return $this->hasMany(RelayMapping::class);

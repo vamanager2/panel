@@ -250,4 +250,23 @@ class RelayReconcilerTest extends IntegrationTestCase
         $primary->relay_protocol = 'both';
         $this->assertSame(['tcp', 'udp'], RelayReconciler::protocols($primary));
     }
+
+    public function testDeletingANodeRemovesItsPangolinResources(): void
+    {
+        $this->pangolinConfig();
+        Http::fake(['*' => Http::response(['success' => true])]);
+        $location = Location::factory()->create();
+        $node = Node::factory()->create(['location_id' => $location->id]);
+        $node->forceFill(['relay_provider' => Node::RELAY_PANGOLIN, 'relay_site_id' => 12])->save();
+        RelayMapping::query()->create([
+            'node_id' => $node->id, 'allocation_id' => null, 'provider' => 'pangolin', 'protocol' => 'tcp',
+            'local_ip' => '0.0.0.0', 'local_port' => 25565, 'remote_ref' => '77', 'status' => 'active',
+        ]);
+
+        $node->delete();
+
+        Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && $r->url() === self::PANGOLIN_API . '/resource/77');
+        Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && $r->url() === self::PANGOLIN_API . '/site/12');
+        $this->assertSame(0, RelayMapping::query()->count());
+    }
 }
