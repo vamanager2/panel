@@ -30,6 +30,16 @@ class SettingsServiceProvider extends ServiceProvider
         'pterodactyl:client_features:allocations:enabled',
         'pterodactyl:client_features:allocations:range_start',
         'pterodactyl:client_features:allocations:range_end',
+        'vamanager:relay:default_provider',
+        'vamanager:relay:pangolin:url',
+        'vamanager:relay:pangolin:api_url',
+        'vamanager:relay:pangolin:api_key',
+        'vamanager:relay:pangolin:org_id',
+        'vamanager:relay:pangolin:public_host',
+        'vamanager:relay:pangolin:port_range',
+        'vamanager:relay:dns:cloudflare_token',
+        'vamanager:relay:dns:zone_id',
+        'vamanager:relay:dns:domain',
     ];
 
     /**
@@ -52,6 +62,8 @@ class SettingsServiceProvider extends ServiceProvider
      */
     protected static array $encrypted = [
         'mail:mailers:smtp:password',
+        'vamanager:relay:pangolin:api_key',
+        'vamanager:relay:dns:cloudflare_token',
     ];
 
     /**
@@ -84,7 +96,7 @@ class SettingsServiceProvider extends ServiceProvider
                 }
             }
 
-            switch (strtolower($value)) {
+            switch (strtolower((string) $value)) {
                 case 'true':
                 case '(true)':
                     $value = true;

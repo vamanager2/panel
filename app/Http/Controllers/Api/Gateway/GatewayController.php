@@ -5,6 +5,7 @@ namespace Pterodactyl\Http\Controllers\Api\Gateway;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\Node;
 use Illuminate\Http\JsonResponse;
+use Pterodactyl\Jobs\SyncNodeRelayJob;
 use Pterodactyl\Http\Controllers\Controller;
 
 /**
@@ -45,6 +46,13 @@ class GatewayController extends Controller
             $update['node_version'] = $data['node']['version'];
         }
         Node::query()->where('uuid', $data['node']['uuid'])->where('connection_mode', Node::MODE_TUNNEL)->update($update);
+
+        // A (re)connected node may have restarted or been reinstalled: make sure its relay
+        // agent runs with the right configuration and its addresses exist.
+        if ($data['type'] === 'connected') {
+            $id = Node::query()->where('uuid', $data['node']['uuid'])->value('id');
+            SyncNodeRelayJob::dispatchFor($id, true);
+        }
 
         return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
     }

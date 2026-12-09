@@ -76,6 +76,14 @@ class Node extends Model implements Identifiable
     public const MODE_DIRECT = 'direct';
 
     /**
+     * How players reach game servers on the node (see docs/RELAY.md).
+     */
+    public const RELAY_PLAYIT = 'playit';
+    public const RELAY_PANGOLIN = 'pangolin';
+    public const RELAY_DIRECT = 'direct';
+    public const RELAY_PROVIDERS = [self::RELAY_PLAYIT, self::RELAY_PANGOLIN, self::RELAY_DIRECT];
+
+    /**
      * The table associated with the model.
      */
     protected $table = 'nodes';
@@ -83,7 +91,7 @@ class Node extends Model implements Identifiable
     /**
      * The attributes excluded from the model's JSON form.
      */
-    protected $hidden = ['daemon_token_id', 'daemon_token', 'public_key'];
+    protected $hidden = ['daemon_token_id', 'daemon_token', 'public_key', 'relay_site_secret'];
 
     /**
      * Cast values to correct type.
@@ -101,6 +109,8 @@ class Node extends Model implements Identifiable
         'connected' => 'boolean',
         'last_seen_at' => 'datetime',
         'revoked_at' => 'datetime',
+        'relay_site_id' => 'integer',
+        'relay_site_secret' => 'encrypted',
     ];
 
     /**
@@ -114,6 +124,7 @@ class Node extends Model implements Identifiable
         'daemonSFTP', 'daemonListen',
         'description', 'maintenance_mode',
         'connection_mode', 'owner_id', 'edition', 'os', 'node_version', 'hostname',
+        'relay_provider', 'relay_public_host',
     ];
 
     public static array $validationRules = [
@@ -149,6 +160,7 @@ class Node extends Model implements Identifiable
         'maintenance_mode' => false,
         'connection_mode' => self::MODE_DIRECT,
         'connected' => false,
+        'relay_provider' => self::RELAY_DIRECT,
     ];
 
     /**
@@ -292,6 +304,11 @@ class Node extends Model implements Identifiable
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\User, $this>
      */
+    public function relayMappings(): HasMany
+    {
+        return $this->hasMany(RelayMapping::class);
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');

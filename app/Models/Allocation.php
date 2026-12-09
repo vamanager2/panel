@@ -131,4 +131,19 @@ class Allocation extends Model
     {
         return $this->belongsTo(Node::class);
     }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Allocation $allocation) {
+            if ($allocation->wasChanged(['server_id', 'relay_protocol']) || ($allocation->wasRecentlyCreated && $allocation->server_id)) {
+                \Pterodactyl\Jobs\SyncNodeRelayJob::dispatchFor($allocation->node_id);
+            }
+        });
+        static::deleted(fn (Allocation $allocation) => \Pterodactyl\Jobs\SyncNodeRelayJob::dispatchFor($allocation->node_id));
+    }
+
+    public function relayMappings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RelayMapping::class);
+    }
 }

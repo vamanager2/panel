@@ -123,6 +123,7 @@ class ServerTransferController extends Controller
             $allocations = array_merge([$transfer->new_allocation], $transfer->new_additional_allocations);
             Allocation::query()->whereIn('id', $allocations)->update(['server_id' => null]);
         });
+        \Pterodactyl\Jobs\SyncNodeRelayJob::dispatchFor($transfer->new_node);
 
         return new JsonResponse([], Response::HTTP_NO_CONTENT);
     }

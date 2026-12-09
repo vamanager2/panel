@@ -54,4 +54,34 @@ return [
         // Cloud edition: nodes a regular user may pair. Administrators are not limited.
         'max_per_user' => (int) env('VAMANAGER_MAX_NODES_PER_USER', 3),
     ],
+
+    /*
+     | Public game addresses (see docs/RELAY.md). Admins can override these under
+     | Admin > Settings > Relay.
+     */
+    'relay' => [
+        // Provider for newly paired nodes: playit, pangolin or direct.
+        'default_provider' => env('RELAY_DEFAULT_PROVIDER', 'playit'),
+
+        'pangolin' => [
+            // Dashboard address; the node's connector connects here.
+            'url' => env('PANGOLIN_URL'),
+            // Integration API base, e.g. https://api.pangolin.example.com/v1
+            'api_url' => env('PANGOLIN_API_URL'),
+            'api_key' => env('PANGOLIN_API_KEY'),
+            'org_id' => env('PANGOLIN_ORG_ID'),
+            // Host name players connect to (the VPS); defaults to the dashboard host.
+            'public_host' => env('PANGOLIN_PUBLIC_HOST'),
+            // Optional public port range, e.g. 30000-30999, for several nodes sharing one
+            // Pangolin server. Empty: the public port is the game port.
+            'port_range' => env('PANGOLIN_PORT_RANGE'),
+        ],
+
+        // Optional <server>.<domain> names: an SRV record for Java and a CNAME/A record.
+        'dns' => [
+            'cloudflare_token' => env('RELAY_DNS_CLOUDFLARE_TOKEN'),
+            'zone_id' => env('RELAY_DNS_ZONE_ID'),
+            'domain' => env('RELAY_DNS_DOMAIN'),
+        ],
+    ],
 ];
