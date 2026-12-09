@@ -52,4 +52,15 @@ class InstallScriptTest extends IntegrationTestCase
     {
         $this->get('/install-node.sh')->assertOk();
     }
+
+    public function testWindowsDownloadMatchesTheEdition(): void
+    {
+        config()->set('vamanager.edition', 'selfhosted');
+        $this->get('/download/node-windows')
+            ->assertRedirect('https://downloads.example.com/node/VAManager2-Node-Setup-SelfHosted.exe');
+
+        config()->set('vamanager.edition', 'cloud');
+        $this->get('/download/node-windows')
+            ->assertRedirect('https://downloads.example.com/node/VAManager2-Node-Setup.exe');
+    }
 }
