@@ -1,0 +1,192 @@
+import React, { useEffect, useState } from 'react';
+import tw from 'twin.macro';
+import { Field, Form, Formik, FormikHelpers } from 'formik';
+import { object, string } from 'yup';
+import { formatDistanceToNow } from 'date-fns';
+import PageContentBlock from '@/components/elements/PageContentBlock';
+import ContentBox from '@/components/elements/ContentBox';
+import GreyRowBox from '@/components/elements/GreyRowBox';
+import FlashMessageRender from '@/components/FlashMessageRender';
+import FormikFieldWrapper from '@/components/elements/FormikFieldWrapper';
+import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
+import Input from '@/components/elements/Input';
+import Button from '@/components/elements/Button';
+import StatusLight from '@/components/elements/StatusLight';
+import { Dialog } from '@/components/elements/dialog';
+import Code from '@/components/elements/Code';
+import { useFlashKey } from '@/plugins/useFlash';
+import { pairNode, PairedNode, revokeNode, useNodes } from '@/api/nodes';
+import { bytesToString, mbToBytes } from '@/lib/formatters';
+
+const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
+
+interface Values {
+    code: string;
+    name: string;
+}
+
+const statusText = (node: PairedNode): string => {
+    switch (node.status) {
+        case 'online':
+            return 'Connected';
+        case 'offline':
+            return node.lastSeenAt
+                ? `Offline, last seen ${formatDistanceToNow(node.lastSeenAt, { addSuffix: true })}`
+                : 'Waiting for the node to connect';
+        case 'revoked':
+            return 'Removed: the node is back to showing a pairing code';
+        default:
+            return 'Classic node (direct connection)';
+    }
+};
+
+const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => {
+    const { clearAndAddHttpError } = useFlashKey('nodes');
+
+    const submit = (values: Values, { setSubmitting, resetForm }: FormikHelpers<Values>) => {
+        clearAndAddHttpError();
+        pairNode(values.code, values.name)
+            .then((node) => {
+                resetForm();
+                onPaired(node);
+            })
+            .catch((error) => clearAndAddHttpError(error))
+            .then(() => setSubmitting(false));
+    };
+
+    return (
+        <Formik
+            onSubmit={submit}
+            initialValues={{ code: '', name: '' }}
+            validationSchema={object().shape({
+                code: string()
+                    .trim()
+                    .uppercase()
+                    .matches(CODE_PATTERN, 'Codes look like BXKS-7Q4M (no 0, O, 1, I or L).')
+                    .required('Enter the code shown on the node.'),
+                name: string()
+                    .matches(/^[\w .-]{1,100}$/, 'Letters, numbers, spaces, dots and dashes only.')
+                    .required('Give the node a name.'),
+            })}
+        >
+            {({ isSubmitting }) => (
+                <Form>
+                    <SpinnerOverlay visible={isSubmitting} />
+                    <ol css={tw`text-sm text-neutral-300 list-decimal pl-5 mb-6 space-y-1`}>
+                        <li>
+                            Install <Code>vamanager2-node</Code> on the machine and start it.
+                        </li>
+                        <li>
+                            It shows a pairing code in its Setup Mode page (port 8099) or in{' '}
+                            <Code>vamanager2-node status</Code>.
+                        </li>
+                        <li>Enter the code here. It is valid for 15 minutes and works once.</li>
+                    </ol>
+                    <FormikFieldWrapper label={'Pairing code'} name={'code'} css={tw`mb-6`}>
+                        <Field
+                            name={'code'}
+                            as={Input}
+                            placeholder={'XXXX-XXXX'}
+                            autoComplete={'off'}
+                            spellCheck={false}
+                            css={tw`font-pixel text-xl tracking-widest uppercase`}
+                        />
+                    </FormikFieldWrapper>
+                    <FormikFieldWrapper label={'Node name'} name={'name'}>
+                        <Field name={'name'} as={Input} placeholder={'Basement PC'} />
+                    </FormikFieldWrapper>
+                    <div css={tw`flex justify-end mt-6`}>
+                        <Button type={'submit'}>Pair node</Button>
+                    </div>
+                </Form>
+            )}
+        </Formik>
+    );
+};
+
+const NodeRow = ({ node, onRevoke }: { node: PairedNode; onRevoke: () => void }) => {
+    const [confirm, setConfirm] = useState(false);
+    const light = node.status === 'online' || node.status === 'direct' ? 'running' : 'offline';
+
+    return (
+        <GreyRowBox css={tw`flex items-center gap-4`}>
+            <Dialog.Confirm
+                open={confirm}
+                title={'Remove node'}
+                confirm={'Remove'}
+                onConfirmed={() => {
+                    setConfirm(false);
+                    onRevoke();
+                }}
+                onClose={() => setConfirm(false)}
+            >
+                <Code>{node.name}</Code> will be disconnected and go back to showing a pairing code. Its servers stay in
+                the Panel until an administrator deletes the node.
+            </Dialog.Confirm>
+            <StatusLight status={light} size={18} label={statusText(node)} />
+            <div css={tw`flex-1 min-w-0`}>
+                <p css={tw`font-header text-base truncate`}>{node.name}</p>
+                <p css={tw`text-xs text-neutral-300 mt-1`}>{statusText(node)}</p>
+                <p css={tw`text-xs text-neutral-400 mt-1`}>
+                    {[
+                        node.hostname,
+                        node.os === 'windows-wsl2' ? 'Windows (WSL2)' : node.os ? 'Linux' : null,
+                        node.version && `v${node.version}`,
+                        `${bytesToString(mbToBytes(node.memory))} RAM`,
+                        `${node.servers} ${node.servers === 1 ? 'server' : 'servers'}`,
+                        node.owner && `owner ${node.owner}`,
+                    ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </p>
+            </div>
+            {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
+                <Button size={'xsmall'} color={'red'} isSecondary onClick={() => setConfirm(true)}>
+                    Remove
+                </Button>
+            )}
+        </GreyRowBox>
+    );
+};
+
+export default () => {
+    const { clearAndAddHttpError } = useFlashKey('nodes');
+    const { data, error, mutate } = useNodes({ refreshInterval: 5000, revalidateOnFocus: true });
+
+    useEffect(() => {
+        if (error) clearAndAddHttpError(error);
+    }, [error]);
+
+    const revoke = (uuid: string) => {
+        clearAndAddHttpError();
+        revokeNode(uuid)
+            .then(() => mutate())
+            .catch((e) => clearAndAddHttpError(e));
+    };
+
+    return (
+        <PageContentBlock title={'Nodes'}>
+            <FlashMessageRender byKey={'nodes'} css={tw`mb-4`} />
+            <div css={tw`md:flex flex-nowrap gap-8 my-10`}>
+                {data?.canPair && (
+                    <ContentBox title={'Add a node'} css={tw`flex-none w-full md:w-5/12 mb-8 md:mb-0`}>
+                        <AddNodeForm onPaired={() => mutate()} />
+                    </ContentBox>
+                )}
+                <ContentBox title={'Your nodes'} css={tw`flex-1 min-w-0`}>
+                    <SpinnerOverlay visible={!data && !error} />
+                    {data && data.nodes.length === 0 && (
+                        <p css={tw`text-center text-sm text-neutral-300 py-6`}>
+                            No nodes yet. {data.canPair ? 'Pair one with the form.' : ''}
+                        </p>
+                    )}
+                    <div css={tw`space-y-2`}>
+                        {data?.nodes.map((node) => (
+                            <NodeRow key={node.uuid} node={node} onRevoke={() => revoke(node.uuid)} />
+                        ))}
+                    </div>
+                </ContentBox>
+            </div>
+        </PageContentBlock>
+    );
+};

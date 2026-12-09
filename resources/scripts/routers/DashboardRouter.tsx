@@ -10,6 +10,8 @@ import { useLocation } from 'react-router';
 import Spinner from '@/components/elements/Spinner';
 import routes from '@/routers/routes';
 
+const NodesContainer = React.lazy(() => import('@/components/dashboard/nodes/NodesContainer'));
+
 export default () => {
     const location = useLocation();
 
@@ -34,6 +36,9 @@ export default () => {
                     <Switch location={location}>
                         <Route path={'/'} exact>
                             <DashboardContainer />
+                        </Route>
+                        <Route path={'/nodes'} exact>
+                            <NodesContainer />
                         </Route>
                         {routes.account.map(({ path, component: Component }) => (
                             <Route key={path} path={`/account/${path}`.replace('//', '/')} exact>
