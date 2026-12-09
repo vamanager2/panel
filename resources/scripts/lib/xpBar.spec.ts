@@ -1,4 +1,4 @@
-import { litSegments, xpLevel } from '@/components/elements/XpBar';
+import { litSegments, xpLevel } from '@/lib/xpBar';
 
 describe('XpBar', () => {
     it('picks the colour level from the fill fraction', () => {

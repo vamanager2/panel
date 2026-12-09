@@ -1,15 +1,10 @@
 import React from 'react';
 import styled from 'styled-components/macro';
+import { litSegments, xpLevel, XpLevel } from '@/lib/xpBar';
 
-type Level = 'ok' | 'warn' | 'alarm';
+export { litSegments, xpLevel };
 
-export const xpLevel = (fraction: number): Level => (fraction >= 0.9 ? 'alarm' : fraction >= 0.75 ? 'warn' : 'ok');
-
-/** Number of lit segments for a fraction; any non-zero usage lights at least one block. */
-export const litSegments = (fraction: number, segments: number): number => {
-    if (!Number.isFinite(fraction) || fraction <= 0) return 0;
-    return Math.min(segments, Math.max(1, Math.round(fraction * segments)));
-};
+type Level = XpLevel;
 
 const COLOURS: Record<Level, string> = {
     ok: 'var(--vm-success)',
