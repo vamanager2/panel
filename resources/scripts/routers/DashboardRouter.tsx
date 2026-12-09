@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, Route, Switch } from 'react-router-dom';
+import TabLabel from '@/components/elements/TabLabel';
 import NavigationBar from '@/components/NavigationBar';
 import DashboardContainer from '@/components/dashboard/DashboardContainer';
 import { NotFound } from '@/components/elements/ScreenBlock';
@@ -20,9 +21,9 @@ export default () => {
                     <div>
                         {routes.account
                             .filter((route) => !!route.name)
-                            .map(({ path, name, exact = false }) => (
+                            .map(({ path, name, icon, exact = false }) => (
                                 <NavLink key={path} to={`/account/${path}`.replace('//', '/')} exact={exact}>
-                                    {name}
+                                    <TabLabel icon={icon} name={name!} />
                                 </NavLink>
                             ))}
                     </div>

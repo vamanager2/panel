@@ -1,6 +1,5 @@
 import React from 'react';
-import Icon from '@/components/elements/Icon';
-import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import PixelIcon, { PixelIconName } from '@/components/elements/PixelIcon';
 import classNames from 'classnames';
 import styles from './style.module.css';
 import useFitText from 'use-fit-text';
@@ -12,7 +11,7 @@ interface StatBlockProps {
     copyOnClick?: string;
     /** @deprecated alarm level is shown by the XP bar; kept for upstream compatibility. */
     color?: string | undefined;
-    icon: IconDefinition;
+    icon: PixelIconName;
     /** Optional resource bar under the value (value/max in the same unit, max <= 0 means unlimited). */
     bar?: { value: number; max: number };
     /** Optional element shown before the title, e.g. a status light. */
@@ -28,7 +27,7 @@ export default ({ title, copyOnClick, icon, bar, adornment, className, children 
         <CopyOnClick text={copyOnClick}>
             <div className={classNames(styles.stat_block, className)}>
                 <div className={styles.icon}>
-                    <Icon icon={icon} className={'text-neutral-200'} />
+                    <PixelIcon name={icon} size={32} className={'text-neutral-200'} />
                 </div>
                 <div className={'flex flex-col justify-center overflow-hidden w-full'}>
                     <p

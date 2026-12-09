@@ -14,8 +14,8 @@ import { useStoreState } from 'easy-peasy';
 import SubNavigation from '@/components/elements/SubNavigation';
 import InstallListener from '@/components/server/InstallListener';
 import ErrorBoundary from '@/components/elements/ErrorBoundary';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
+import PixelIcon from '@/components/elements/PixelIcon';
+import TabLabel from '@/components/elements/TabLabel';
 import { useLocation } from 'react-router';
 import ConflictStateRenderer from '@/components/server/ConflictStateRenderer';
 import PermissionRoute from '@/components/elements/PermissionRoute';
@@ -82,19 +82,24 @@ export default () => {
                                         route.permission ? (
                                             <Can key={route.path} action={route.permission} matchAny>
                                                 <NavLink to={to(route.path, true)} exact={route.exact}>
-                                                    {route.name}
+                                                    <TabLabel icon={route.icon} name={route.name!} />
                                                 </NavLink>
                                             </Can>
                                         ) : (
                                             <NavLink key={route.path} to={to(route.path, true)} exact={route.exact}>
-                                                {route.name}
+                                                <TabLabel icon={route.icon} name={route.name!} />
                                             </NavLink>
                                         )
                                     )}
                                 {rootAdmin && (
                                     // eslint-disable-next-line react/jsx-no-target-blank
-                                    <a href={`/admin/servers/view/${serverId}`} target={'_blank'}>
-                                        <FontAwesomeIcon icon={faExternalLinkAlt} />
+                                    <a
+                                        href={`/admin/servers/view/${serverId}`}
+                                        target={'_blank'}
+                                        aria-label={'Open in admin area'}
+                                        title={'Open in admin area'}
+                                    >
+                                        <PixelIcon name={'external'} />
                                     </a>
                                 )}
                             </div>

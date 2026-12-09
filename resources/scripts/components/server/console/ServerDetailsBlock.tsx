@@ -1,13 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-    faClock,
-    faCloudDownloadAlt,
-    faCloudUploadAlt,
-    faHdd,
-    faMemory,
-    faMicrochip,
-    faWifi,
-} from '@fortawesome/free-solid-svg-icons';
 import { bytesToString, ip, mbToBytes } from '@/lib/formatters';
 import { ServerContext } from '@/state/server';
 import { SocketEvent, SocketRequest } from '@/components/server/events';
@@ -78,10 +69,10 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
 
     return (
         <div className={classNames('grid grid-cols-6 gap-2 md:gap-4', className)}>
-            <StatBlock icon={faWifi} title={'Address'} copyOnClick={allocation}>
+            <StatBlock icon={'network'} title={'Address'} copyOnClick={allocation}>
                 {allocation}
             </StatBlock>
-            <StatBlock icon={faClock} title={'Uptime'} adornment={<StatusLight status={status} />}>
+            <StatBlock icon={'clock'} title={'Uptime'} adornment={<StatusLight status={status} />}>
                 {status === null ? (
                     'Offline'
                 ) : stats.uptime > 0 ? (
@@ -91,7 +82,7 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
                 )}
             </StatBlock>
             <StatBlock
-                icon={faMicrochip}
+                icon={'cpu'}
                 title={'CPU Load'}
                 bar={status === 'offline' ? undefined : { value: stats.cpu, max: limits.cpu }}
             >
@@ -102,7 +93,7 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
                 )}
             </StatBlock>
             <StatBlock
-                icon={faMemory}
+                icon={'memory'}
                 title={'Memory'}
                 bar={status === 'offline' ? undefined : { value: stats.memory, max: mbToBytes(limits.memory) }}
             >
@@ -112,13 +103,13 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
                     <Limit limit={textLimits.memory}>{bytesToString(stats.memory)}</Limit>
                 )}
             </StatBlock>
-            <StatBlock icon={faHdd} title={'Disk'} bar={{ value: stats.disk, max: mbToBytes(limits.disk) }}>
+            <StatBlock icon={'disk'} title={'Disk'} bar={{ value: stats.disk, max: mbToBytes(limits.disk) }}>
                 <Limit limit={textLimits.disk}>{bytesToString(stats.disk)}</Limit>
             </StatBlock>
-            <StatBlock icon={faCloudDownloadAlt} title={'Network (Inbound)'}>
+            <StatBlock icon={'download'} title={'Network (Inbound)'}>
                 {status === 'offline' ? <span className={'text-neutral-400'}>Offline</span> : bytesToString(stats.rx)}
             </StatBlock>
-            <StatBlock icon={faCloudUploadAlt} title={'Network (Outbound)'}>
+            <StatBlock icon={'upload'} title={'Network (Outbound)'}>
                 {status === 'offline' ? <span className={'text-neutral-400'}>Offline</span> : bytesToString(stats.tx)}
             </StatBlock>
         </div>

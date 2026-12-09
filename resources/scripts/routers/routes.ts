@@ -19,6 +19,8 @@ import ServerActivityLogContainer from '@/components/server/ServerActivityLogCon
 //
 // These specific lazy loaded routes are to avoid loading in heavy screens
 // for the server dashboard when they're only needed for specific instances.
+import { PixelIconName } from '@/components/elements/PixelIcon';
+
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
 
@@ -27,6 +29,8 @@ interface RouteDefinition {
     // If undefined is passed this route is still rendered into the router itself
     // but no navigation link is displayed in the sub-navigation menu.
     name: string | undefined;
+    // Pixel icon shown next to the name in the sub-navigation.
+    icon?: PixelIconName;
     component: React.ComponentType;
     exact?: boolean;
 }
@@ -47,22 +51,26 @@ export default {
         {
             path: '/',
             name: 'Account',
+            icon: 'account',
             component: AccountOverviewContainer,
             exact: true,
         },
         {
             path: '/api',
             name: 'API Credentials',
+            icon: 'key',
             component: AccountApiContainer,
         },
         {
             path: '/ssh',
             name: 'SSH Keys',
+            icon: 'key',
             component: AccountSSHContainer,
         },
         {
             path: '/activity',
             name: 'Activity',
+            icon: 'activity',
             component: ActivityLogContainer,
         },
     ],
@@ -71,6 +79,7 @@ export default {
             path: '/',
             permission: null,
             name: 'Console',
+            icon: 'console',
             component: ServerConsole,
             exact: true,
         },
@@ -78,6 +87,7 @@ export default {
             path: '/files',
             permission: 'file.*',
             name: 'Files',
+            icon: 'files',
             component: FileManagerContainer,
         },
         {
@@ -90,12 +100,14 @@ export default {
             path: '/databases',
             permission: 'database.*',
             name: 'Databases',
+            icon: 'database',
             component: DatabasesContainer,
         },
         {
             path: '/schedules',
             permission: 'schedule.*',
             name: 'Schedules',
+            icon: 'schedule',
             component: ScheduleContainer,
         },
         {
@@ -108,36 +120,42 @@ export default {
             path: '/users',
             permission: 'user.*',
             name: 'Users',
+            icon: 'users',
             component: UsersContainer,
         },
         {
             path: '/backups',
             permission: 'backup.*',
             name: 'Backups',
+            icon: 'backup',
             component: BackupContainer,
         },
         {
             path: '/network',
             permission: 'allocation.*',
             name: 'Network',
+            icon: 'network',
             component: NetworkContainer,
         },
         {
             path: '/startup',
             permission: 'startup.*',
             name: 'Startup',
+            icon: 'startup',
             component: StartupContainer,
         },
         {
             path: '/settings',
             permission: ['settings.*', 'file.sftp'],
             name: 'Settings',
+            icon: 'settings',
             component: SettingsContainer,
         },
         {
             path: '/activity',
             permission: 'activity.*',
             name: 'Activity',
+            icon: 'activity',
             component: ServerActivityLogContainer,
         },
     ],
