@@ -123,13 +123,14 @@ class ProcessScheduleServiceTest extends IntegrationTestCase
      */
     public function testTaskDispatchedNowIsResetProperlyIfErrorIsEncountered()
     {
-        $this->swap(Dispatcher::class, $dispatcher = \Mockery::mock(Dispatcher::class));
-
+        // Created before the dispatcher is mocked: creating a server queues a relay sync.
         $server = $this->createServerModel();
         /** @var Schedule $schedule */
         $schedule = Schedule::factory()->create(['server_id' => $server->id, 'last_run_at' => null]);
         /** @var Task $task */
         $task = Task::factory()->create(['schedule_id' => $schedule->id, 'sequence_id' => 1]);
+
+        $this->swap(Dispatcher::class, $dispatcher = \Mockery::mock(Dispatcher::class));
 
         $dispatcher->expects('dispatchNow')->andThrows(new \Exception('Test thrown exception'));
 

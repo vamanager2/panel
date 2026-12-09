@@ -144,6 +144,8 @@ class NodePairingService
                 'daemonSFTP' => 2022,
                 'daemonListen' => 8080,
                 'connection_mode' => Node::MODE_TUNNEL,
+                'relay_provider' => in_array(config('vamanager.relay.default_provider'), Node::RELAY_PROVIDERS, true)
+                    ? config('vamanager.relay.default_provider') : Node::RELAY_PLAYIT,
                 'public_key' => $code->public_key,
                 'owner_id' => $user->root_admin && config('vamanager.edition') !== 'cloud' ? null : $user->id,
                 'edition' => $system['edition'] ?? null,

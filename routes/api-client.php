@@ -24,6 +24,10 @@ Route::prefix('/nodes')->group(function () {
     Route::get('/', [Client\NodeController::class, 'index']);
     Route::post('/', [Client\NodeController::class, 'store'])->middleware('throttle:10,1');
     Route::delete('/{uuid}', [Client\NodeController::class, 'delete'])->where('uuid', '[0-9a-f-]{36}');
+    Route::get('/{uuid}/relay', [Client\NodeRelayController::class, 'show'])->where('uuid', '[0-9a-f-]{36}');
+    Route::put('/{uuid}/relay', [Client\NodeRelayController::class, 'update'])->where('uuid', '[0-9a-f-]{36}');
+    Route::post('/{uuid}/relay/playit/link', [Client\NodeRelayController::class, 'linkPlayit'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:10,1');
+    Route::delete('/{uuid}/relay/playit', [Client\NodeRelayController::class, 'unlinkPlayit'])->where('uuid', '[0-9a-f-]{36}');
 });
 
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
@@ -121,6 +125,8 @@ Route::group([
 
     Route::group(['prefix' => '/network'], function () {
         Route::get('/allocations', [Client\Servers\NetworkAllocationController::class, 'index']);
+        Route::get('/join', [Client\Servers\JoinAddressController::class, 'index']);
+        Route::put('/join/{mapping}', [Client\Servers\JoinAddressController::class, 'update'])->where('mapping', '[0-9]+');
         Route::middleware([ResourceLimit::Allocation->middleware()])
             ->post('/allocations', [Client\Servers\NetworkAllocationController::class, 'store']);
         Route::post('/allocations/{allocation}', [Client\Servers\NetworkAllocationController::class, 'update']);

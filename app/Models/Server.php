@@ -2,6 +2,8 @@
 
 namespace Pterodactyl\Models;
 
+use Pterodactyl\Jobs\SyncNodeRelayJob;
+use Pterodactyl\Jobs\RemoveRelayDnsJob;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Query\JoinClause;
 use Znck\Eloquent\Traits\BelongsToThrough;
@@ -115,6 +117,28 @@ class Server extends Model implements Identifiable
     use HasRealtimeIdentifier;
 
     /**
+     * Keep relay addresses and DNS names in step with servers (see SyncNodeRelayJob).
+     */
+    protected static function booted(): void
+    {
+        static::created(fn (Server $server) => SyncNodeRelayJob::dispatchFor($server->node_id));
+        static::updated(function (Server $server) {
+            if ($server->wasChanged('node_id')) {
+                SyncNodeRelayJob::dispatchFor($server->getOriginal('node_id'));
+                SyncNodeRelayJob::dispatchFor($server->node_id);
+            } elseif ($server->wasChanged(['allocation_id', 'egg_id'])) {
+                SyncNodeRelayJob::dispatchFor($server->node_id);
+            }
+        });
+        static::deleted(function (Server $server) {
+            if (!empty($server->dns_records)) {
+                RemoveRelayDnsJob::dispatch($server->dns_records)->afterCommit();
+            }
+            SyncNodeRelayJob::dispatchFor($server->node_id);
+        });
+    }
+
+    /**
      * The resource name for this model when it is transformed into an
      * API representation using fractal.
      */
@@ -198,6 +222,7 @@ class Server extends Model implements Identifiable
         self::UPDATED_AT => 'datetime',
         'deleted_at' => 'datetime',
         'installed_at' => 'datetime',
+        'dns_records' => 'array',
     ];
 
     /**

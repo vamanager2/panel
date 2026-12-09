@@ -132,6 +132,7 @@ class NetworkAllocationController extends ClientApiController
             'notes' => null,
             'server_id' => null,
         ]);
+        \Pterodactyl\Jobs\SyncNodeRelayJob::dispatchFor($allocation->node_id);
 
         Activity::event('server:allocation.delete')
             ->subject($allocation)

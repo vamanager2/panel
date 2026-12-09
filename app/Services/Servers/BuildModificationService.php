@@ -58,6 +58,7 @@ class BuildModificationService
         });
 
         $updateData = $this->structureService->handle($server);
+        \Pterodactyl\Jobs\SyncNodeRelayJob::dispatchFor($server->node_id);
 
         // Because Wings always fetches an updated configuration from the Panel when booting
         // a server this type of exception can be safely "ignored" and just written to the logs.
