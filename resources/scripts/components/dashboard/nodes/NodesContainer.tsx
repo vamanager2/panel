@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import tw from 'twin.macro';
+import styled from 'styled-components/macro';
 import { Field, Form, Formik, FormikHelpers } from 'formik';
 import { object, string } from 'yup';
 import { formatDistanceToNow } from 'date-fns';
@@ -19,6 +20,12 @@ import { pairNode, PairedNode, revokeNode, useNodes } from '@/api/nodes';
 import { bytesToString, mbToBytes } from '@/lib/formatters';
 
 const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
+
+// Styled here rather than with a css prop on <Field>: a css prop turns Field into a
+// styled component, whose `as` prop then replaces Field itself and unbinds the input.
+const CodeInput = styled(Input)`
+    ${tw`font-pixel text-xl tracking-widest uppercase`}
+`;
 
 interface Values {
     code: string;
@@ -85,11 +92,10 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
                     <FormikFieldWrapper label={'Pairing code'} name={'code'} css={tw`mb-6`}>
                         <Field
                             name={'code'}
-                            as={Input}
+                            as={CodeInput}
                             placeholder={'XXXX-XXXX'}
                             autoComplete={'off'}
                             spellCheck={false}
-                            css={tw`font-pixel text-xl tracking-widest uppercase`}
                         />
                     </FormikFieldWrapper>
                     <FormikFieldWrapper label={'Node name'} name={'name'}>
