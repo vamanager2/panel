@@ -40,6 +40,11 @@ return [
             'create' => 'Enabled two-factor auth',
             'delete' => 'Disabled two-factor auth',
         ],
+        'invite' => [
+            'create' => 'Created a :type invite',
+            'revoke' => 'Revoked an invite',
+            'use' => 'Joined through a :type invite',
+        ],
     ],
     'server' => [
         'reinstall' => 'Reinstalled server',

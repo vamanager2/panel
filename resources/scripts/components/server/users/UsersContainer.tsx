@@ -11,12 +11,17 @@ import { httpErrorToHuman } from '@/api/http';
 import Can from '@/components/elements/Can';
 import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import tw from 'twin.macro';
+import { Link } from 'react-router-dom';
+import Button from '@/components/elements/Button';
 
 export default () => {
     const [loading, setLoading] = useState(true);
 
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const subusers = ServerContext.useStoreState((state) => state.subusers.data);
+    const identifier = ServerContext.useStoreState((state) => state.server.data!.id);
+    // Owners and administrators ('*') can create invite links for this server.
+    const canInvite = ServerContext.useStoreState((state) => state.server.permissions.includes('*'));
     const setSubusers = ServerContext.useStoreActions((actions) => actions.subusers.setSubusers);
 
     const permissions = useStoreState((state: ApplicationStore) => state.permissions.data);
@@ -56,7 +61,14 @@ export default () => {
                 subusers.map((subuser) => <UserRow key={subuser.uuid} subuser={subuser} />)
             )}
             <Can action={'user.create'}>
-                <div css={tw`flex justify-end mt-6`}>
+                <div css={tw`flex justify-end gap-2 mt-6`}>
+                    {canInvite && (
+                        <Link to={`/invites?server=${identifier}`}>
+                            <Button type={'button'} color={'grey'} isSecondary>
+                                Create invite link
+                            </Button>
+                        </Link>
+                    )}
                     <AddSubuserButton />
                 </div>
             </Can>

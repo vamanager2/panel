@@ -67,6 +67,11 @@ export default () => {
                             <PixelIcon name={'dashboard'} title={'Dashboard'} />
                         </NavLink>
                     </Tooltip>
+                    <Tooltip placement={'bottom'} content={'Invites'}>
+                        <NavLink to={'/invites'}>
+                            <PixelIcon name={'users'} title={'Invites'} />
+                        </NavLink>
+                    </Tooltip>
                     <Tooltip placement={'bottom'} content={'Nodes'}>
                         <NavLink to={'/nodes'}>
                             <PixelIcon name={'server'} title={'Nodes'} />
