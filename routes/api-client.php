@@ -20,6 +20,12 @@ use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 Route::get('/', [Client\ClientController::class, 'index'])->name('api:client.index');
 Route::get('/permissions', [Client\ClientController::class, 'permissions']);
 
+Route::prefix('/nodes')->group(function () {
+    Route::get('/', [Client\NodeController::class, 'index']);
+    Route::post('/', [Client\NodeController::class, 'store'])->middleware('throttle:10,1');
+    Route::delete('/{uuid}', [Client\NodeController::class, 'delete'])->where('uuid', '[0-9a-f-]{36}');
+});
+
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
     Route::prefix('/')->withoutMiddleware(RequireTwoFactorAuthentication::class)->group(function () {
         Route::get('/', [Client\AccountController::class, 'index'])->name('api:client.account');

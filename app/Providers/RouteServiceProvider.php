@@ -10,6 +10,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 use Pterodactyl\Http\Middleware\TrimStrings;
 use Pterodactyl\Http\Middleware\AdminAuthenticate;
+use Pterodactyl\Http\Middleware\Api\VerifyGatewaySecret;
 use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 
@@ -59,6 +60,16 @@ class RouteServiceProvider extends ServiceProvider
                     ->group(base_path('routes/api-client.php'));
             });
 
+            // VAManager 2.0: node pairing (public, signature-checked) and the gateway's
+            // internal API. Neither uses sessions or user authentication.
+            Route::middleware(['node-api'])
+                ->prefix('/api/node')
+                ->group(base_path('routes/api-node.php'));
+
+            Route::middleware(['node-api', VerifyGatewaySecret::class])
+                ->prefix('/api/internal/gateway')
+                ->group(base_path('routes/api-gateway.php'));
+
             Route::middleware('daemon')
                 ->prefix('/api/remote')
                 ->scopeBindings()
@@ -106,6 +117,11 @@ class RouteServiceProvider extends ServiceProvider
                 config('http.rate_limit.application_period'),
                 config('http.rate_limit.application')
             )->by($key);
+        });
+
+        // Unpaired nodes ask for a code about every 15 minutes; allow a few retries.
+        RateLimiter::for('node.pairing', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
         });
 
         ResourceLimit::boot();
