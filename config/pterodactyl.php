@@ -92,7 +92,7 @@ return [
 
     'cdn' => [
         'cache_time' => 60,
-        'url' => 'https://cdn.pterodactyl.io/releases/latest.json',
+        'url' => env('VAMANAGER_VERSION_URL', 'https://raw.githubusercontent.com/vamanager2/panel/vamanager2/main/releases/latest.json'),
     ],
 
     /*
@@ -183,11 +183,12 @@ return [
     | Telemetry Settings
     |--------------------------------------------------------------------------
     |
-    | This section controls the telemetry sent by Pterodactyl.
+    | Upstream Pterodactyl telemetry. Disabled by default in VAManager 2.0;
+    | enabling it would report to Pterodactyl's telemetry service.
     */
 
     'telemetry' => [
-        'enabled' => env('PTERODACTYL_TELEMETRY_ENABLED', true),
+        'enabled' => env('PTERODACTYL_TELEMETRY_ENABLED', false),
     ],
 
     'features' => [

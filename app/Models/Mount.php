@@ -86,7 +86,9 @@ class Mount extends Model implements Identifiable
      */
     public static $invalidSourcePaths = [
         '/etc/pterodactyl',
+        '/etc/vamanager2',
         '/var/lib/pterodactyl/volumes',
+        '/var/lib/vamanager2/volumes',
         '/srv/daemon-data',
     ];
 

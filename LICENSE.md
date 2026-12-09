@@ -3,6 +3,7 @@
 ```
 Pterodactyl®
 Copyright © Dane Everitt <dane@daneeveritt.com> and contributors
+Copyright © 2026 sh1ftycode and VAManager 2.0 contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
