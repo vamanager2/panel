@@ -3,9 +3,12 @@
 namespace Pterodactyl\Repositories\Wings;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\HandlerStack;
 use Pterodactyl\Models\Node;
 use Webmozart\Assert\Assert;
 use Pterodactyl\Models\Server;
+use Psr\Http\Message\RequestInterface;
 use Illuminate\Contracts\Foundation\Application;
 
 abstract class DaemonRepository
@@ -50,12 +53,25 @@ abstract class DaemonRepository
     {
         Assert::isInstanceOf($this->node, Node::class);
 
+        // Callers use absolute paths ("/api/servers/..."), which replace the path of
+        // base_uri, so tunnel nodes get their gateway prefix added to each request.
+        $prefix = $this->node->getConnectionPathPrefix();
+        $stack = HandlerStack::create();
+        if ($prefix !== '') {
+            $stack->push(Middleware::mapRequest(function (RequestInterface $request) use ($prefix) {
+                $uri = $request->getUri();
+
+                return $request->withUri($uri->withPath($prefix . '/' . ltrim($uri->getPath(), '/')));
+            }));
+        }
+
         return new Client([
+            'handler' => $stack,
             'verify' => $this->app->environment('production'),
             'base_uri' => $this->node->getConnectionAddress(),
             'timeout' => config('pterodactyl.guzzle.timeout'),
             'connect_timeout' => config('pterodactyl.guzzle.connect_timeout'),
-            'headers' => array_merge($headers, [
+            'headers' => array_merge($headers, $this->node->getConnectionHeaders(), [
                 'Authorization' => 'Bearer ' . $this->node->getDecryptedKey(),
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',

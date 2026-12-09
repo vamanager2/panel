@@ -35,6 +35,17 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @property int $daemonListen
  * @property int $daemonSFTP
  * @property string $daemonBase
+ * @property string $connection_mode
+ * @property string|null $public_key
+ * @property int|null $owner_id
+ * @property string|null $edition
+ * @property string|null $os
+ * @property string|null $node_version
+ * @property string|null $hostname
+ * @property bool $connected
+ * @property \Carbon\Carbon|null $last_seen_at
+ * @property \Carbon\Carbon|null $revoked_at
+ * @property User|null $owner
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property Location $location
@@ -59,6 +70,11 @@ class Node extends Model implements Identifiable
     public const DAEMON_TOKEN_ID_LENGTH = 16;
     public const DAEMON_TOKEN_LENGTH = 64;
 
+    /** The node opens an outbound tunnel to the gateway (paired with a code). */
+    public const MODE_TUNNEL = 'tunnel';
+    /** The Panel connects to the node's FQDN and port (classic Wings). */
+    public const MODE_DIRECT = 'direct';
+
     /**
      * The table associated with the model.
      */
@@ -67,7 +83,7 @@ class Node extends Model implements Identifiable
     /**
      * The attributes excluded from the model's JSON form.
      */
-    protected $hidden = ['daemon_token_id', 'daemon_token'];
+    protected $hidden = ['daemon_token_id', 'daemon_token', 'public_key'];
 
     /**
      * Cast values to correct type.
@@ -81,6 +97,10 @@ class Node extends Model implements Identifiable
         'behind_proxy' => 'boolean',
         'public' => 'boolean',
         'maintenance_mode' => 'boolean',
+        'owner_id' => 'integer',
+        'connected' => 'boolean',
+        'last_seen_at' => 'datetime',
+        'revoked_at' => 'datetime',
     ];
 
     /**
@@ -93,6 +113,7 @@ class Node extends Model implements Identifiable
         'disk_overallocate', 'upload_size', 'daemonBase',
         'daemonSFTP', 'daemonListen',
         'description', 'maintenance_mode',
+        'connection_mode', 'owner_id', 'edition', 'os', 'node_version', 'hostname',
     ];
 
     public static array $validationRules = [
@@ -126,6 +147,8 @@ class Node extends Model implements Identifiable
         'daemonSFTP' => 2022,
         'daemonListen' => 8080,
         'maintenance_mode' => false,
+        'connection_mode' => self::MODE_DIRECT,
+        'connected' => false,
     ];
 
     /**
@@ -133,7 +156,51 @@ class Node extends Model implements Identifiable
      */
     public function getConnectionAddress(): string
     {
+        if ($this->isTunnel()) {
+            return rtrim(config('vamanager.gateway.internal_url'), '/') . $this->getConnectionPathPrefix();
+        }
+
         return sprintf('%s://%s:%s', $this->scheme, $this->fqdn, $this->daemonListen);
+    }
+
+    /**
+     * The address browsers (console websocket, uploads, downloads) and other nodes
+     * (transfers) use. Tunnel nodes are reached through the Panel's own domain, where the
+     * gateway only forwards the JWT-protected paths.
+     */
+    public function getPublicConnectionAddress(): string
+    {
+        if ($this->isTunnel()) {
+            return rtrim(config('app.url'), '/') . '/api/node-proxy/' . $this->uuid;
+        }
+
+        return $this->getConnectionAddress();
+    }
+
+    /**
+     * Extra headers for Panel -> node API calls.
+     */
+    public function getConnectionHeaders(): array
+    {
+        return $this->isTunnel() ? ['X-Gateway-Secret' => (string) config('vamanager.gateway.secret')] : [];
+    }
+
+    /**
+     * Path prefix in front of every node API path ("" for direct nodes).
+     */
+    public function getConnectionPathPrefix(): string
+    {
+        return $this->isTunnel() ? '/internal/nodes/' . $this->uuid : '';
+    }
+
+    public function isTunnel(): bool
+    {
+        return $this->connection_mode === self::MODE_TUNNEL;
+    }
+
+    public function isRevoked(): bool
+    {
+        return !is_null($this->revoked_at);
     }
 
     /**
@@ -141,7 +208,7 @@ class Node extends Model implements Identifiable
      */
     public function getConfiguration(): array
     {
-        return [
+        $config = [
             'debug' => false,
             'uuid' => $this->uuid,
             'token_id' => $this->daemon_token_id,
@@ -165,6 +232,20 @@ class Node extends Model implements Identifiable
             'allowed_mounts' => $this->mounts->pluck('source')->toArray(),
             'remote' => route('index'),
         ];
+
+        if ($this->isTunnel()) {
+            // No inbound port: the API is served over the tunnel, so neither TLS nor a
+            // public bind address apply, and SFTP is off (nothing can reach it).
+            $config['api']['host'] = '127.0.0.1';
+            $config['api']['ssl'] = ['enabled' => false, 'cert' => '', 'key' => ''];
+            $config['system']['sftp']['enabled'] = false;
+            $config['tunnel'] = [
+                'enabled' => true,
+                'url' => (string) config('vamanager.gateway.public_url'),
+            ];
+        }
+
+        return $config;
     }
 
     /**
@@ -204,6 +285,16 @@ class Node extends Model implements Identifiable
     public function mounts(): HasManyThrough
     {
         return $this->hasManyThrough(Mount::class, MountNode::class, 'node_id', 'id', 'id', 'mount_id');
+    }
+
+    /**
+     * The user who paired the node (cloud edition). Null for administrator nodes.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
     }
 
     /**
