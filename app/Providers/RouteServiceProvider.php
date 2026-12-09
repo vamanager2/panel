@@ -37,6 +37,12 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('database', Database::class);
 
         $this->routes(function () {
+            // VAManager 2.0 Linux node installer: curl -sSL https://<panel>/install-node.sh | sudo bash
+            // Public, and registered before the web routes so the frontend's catch-all
+            // route does not swallow it.
+            Route::get('/install-node.sh', \Pterodactyl\Http\Controllers\Base\InstallScriptController::class)
+                ->middleware('throttle:60,1');
+
             Route::middleware('web')->group(function () {
                 Route::middleware(['auth.session', RequireTwoFactorAuthentication::class])
                     ->group(base_path('routes/base.php'));

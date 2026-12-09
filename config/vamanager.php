@@ -84,4 +84,10 @@ return [
             'domain' => env('RELAY_DNS_DOMAIN'),
         ],
     ],
+
+    'installer' => [
+        // Where install-node.sh downloads node releases (vamanager2-node binaries,
+        // vamanager2-fetch-agents.sh, the systemd unit and SHA256SUMS).
+        'download_base' => env('NODE_DOWNLOAD_BASE', 'https://github.com/vamanager2/wings/releases/latest/download'),
+    ],
 ];
