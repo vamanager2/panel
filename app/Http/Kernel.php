@@ -87,6 +87,11 @@ class Kernel extends HttpKernel
             SubstituteBindings::class,
             DaemonAuthenticate::class,
         ],
+        // VAManager 2.0 node pairing and gateway endpoints: no session, no user.
+        'node-api' => [
+            IsValidJson::class,
+            SubstituteBindings::class,
+        ],
     ];
 
     /**

@@ -22,7 +22,7 @@ class DaemonTransferRepository extends DaemonRepository
             $this->getHttpClient()->post(sprintf('/api/servers/%s/transfer', $this->server->uuid), [
                 'json' => [
                     'server_id' => $this->server->uuid,
-                    'url' => $targetNode->getConnectionAddress() . '/api/transfers',
+                    'url' => $targetNode->getPublicConnectionAddress() . '/api/transfers',
                     'token' => 'Bearer ' . $token->toString(),
                     'server' => [
                         'uuid' => $this->server->uuid,

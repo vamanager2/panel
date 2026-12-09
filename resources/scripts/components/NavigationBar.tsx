@@ -67,6 +67,11 @@ export default () => {
                             <PixelIcon name={'dashboard'} title={'Dashboard'} />
                         </NavLink>
                     </Tooltip>
+                    <Tooltip placement={'bottom'} content={'Nodes'}>
+                        <NavLink to={'/nodes'}>
+                            <PixelIcon name={'server'} title={'Nodes'} />
+                        </NavLink>
+                    </Tooltip>
                     {rootAdmin && (
                         <Tooltip placement={'bottom'} content={'Admin'}>
                             <a href={'/admin'} rel={'noreferrer'}>
