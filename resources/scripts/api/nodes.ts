@@ -2,6 +2,7 @@ import useSWR, { ConfigInterface } from 'swr';
 import { AxiosError } from 'axios';
 import http from '@/api/http';
 import { useUserSWRKey } from '@/plugins/useSWRKey';
+import { RelayProvider } from '@/api/relay';
 
 export type NodeStatus = 'online' | 'offline' | 'revoked' | 'direct';
 
@@ -14,6 +15,7 @@ export interface PairedNode {
     edition: string | null;
     version: string | null;
     hostname: string | null;
+    relayProvider: RelayProvider;
     memory: number;
     disk: number;
     servers: number;
@@ -37,6 +39,7 @@ export const toPairedNode = (a: any): PairedNode => ({
     edition: a.edition,
     version: a.version,
     hostname: a.hostname,
+    relayProvider: a.relay_provider,
     memory: a.memory,
     disk: a.disk,
     servers: a.servers,

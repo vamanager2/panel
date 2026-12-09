@@ -29,6 +29,7 @@ class PairedNodeTransformer extends BaseClientTransformer
             'edition' => $node->edition,
             'version' => $node->node_version,
             'hostname' => $node->hostname,
+            'relay_provider' => $node->relay_provider,
             'memory' => $node->memory,
             'disk' => $node->disk,
             'servers' => $node->servers_count ?? $node->servers()->count(),

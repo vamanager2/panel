@@ -18,6 +18,8 @@ import Code from '@/components/elements/Code';
 import { useFlashKey } from '@/plugins/useFlash';
 import { pairNode, PairedNode, revokeNode, useNodes } from '@/api/nodes';
 import { bytesToString, mbToBytes } from '@/lib/formatters';
+import { providerName } from '@/api/relay';
+import NodeRelayPanel from '@/components/dashboard/nodes/NodeRelayPanel';
 
 const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
 
@@ -110,47 +112,56 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
     );
 };
 
-const NodeRow = ({ node, onRevoke }: { node: PairedNode; onRevoke: () => void }) => {
+const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: () => void; onChanged: () => void }) => {
     const [confirm, setConfirm] = useState(false);
+    const [relayOpen, setRelayOpen] = useState(false);
     const light = node.status === 'online' || node.status === 'direct' ? 'running' : 'offline';
 
     return (
-        <GreyRowBox css={tw`flex items-center gap-4`}>
-            <Dialog.Confirm
-                open={confirm}
-                title={'Remove node'}
-                confirm={'Remove'}
-                onConfirmed={() => {
-                    setConfirm(false);
-                    onRevoke();
-                }}
-                onClose={() => setConfirm(false)}
-            >
-                <Code>{node.name}</Code> will be disconnected and go back to showing a pairing code. Its servers stay in
-                the Panel until an administrator deletes the node.
-            </Dialog.Confirm>
-            <StatusLight status={light} size={18} label={statusText(node)} />
-            <div css={tw`flex-1 min-w-0`}>
-                <p css={tw`font-header text-base truncate`}>{node.name}</p>
-                <p css={tw`text-xs text-neutral-300 mt-1`}>{statusText(node)}</p>
-                <p css={tw`text-xs text-neutral-400 mt-1`}>
-                    {[
-                        node.hostname,
-                        node.os === 'windows-wsl2' ? 'Windows (WSL2)' : node.os ? 'Linux' : null,
-                        node.version && `v${node.version}`,
-                        `${bytesToString(mbToBytes(node.memory))} RAM`,
-                        `${node.servers} ${node.servers === 1 ? 'server' : 'servers'}`,
-                        node.owner && `owner ${node.owner}`,
-                    ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                </p>
+        <GreyRowBox css={tw`block`}>
+            <div css={tw`flex items-center gap-4`}>
+                <Dialog.Confirm
+                    open={confirm}
+                    title={'Remove node'}
+                    confirm={'Remove'}
+                    onConfirmed={() => {
+                        setConfirm(false);
+                        onRevoke();
+                    }}
+                    onClose={() => setConfirm(false)}
+                >
+                    <Code>{node.name}</Code> will be disconnected and go back to showing a pairing code. Its servers
+                    stay in the Panel until an administrator deletes the node.
+                </Dialog.Confirm>
+                <StatusLight status={light} size={18} label={statusText(node)} />
+                <div css={tw`flex-1 min-w-0`}>
+                    <p css={tw`font-header text-base truncate`}>{node.name}</p>
+                    <p css={tw`text-xs text-neutral-300 mt-1`}>{statusText(node)}</p>
+                    <p css={tw`text-xs text-neutral-400 mt-1`}>
+                        {[
+                            node.hostname,
+                            node.os === 'windows-wsl2' ? 'Windows (WSL2)' : node.os ? 'Linux' : null,
+                            node.version && `v${node.version}`,
+                            `${bytesToString(mbToBytes(node.memory))} RAM`,
+                            `${node.servers} ${node.servers === 1 ? 'server' : 'servers'}`,
+                            node.owner && `owner ${node.owner}`,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </p>
+                </div>
+                {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
+                    <>
+                        <Button size={'xsmall'} color={'grey'} isSecondary onClick={() => setRelayOpen((o) => !o)}>
+                            Public address: {providerName(node.relayProvider)}
+                        </Button>
+                        <Button size={'xsmall'} color={'red'} isSecondary onClick={() => setConfirm(true)}>
+                            Remove
+                        </Button>
+                    </>
+                )}
             </div>
-            {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
-                <Button size={'xsmall'} color={'red'} isSecondary onClick={() => setConfirm(true)}>
-                    Remove
-                </Button>
-            )}
+            {relayOpen && <NodeRelayPanel uuid={node.uuid} onChanged={onChanged} />}
         </GreyRowBox>
     );
 };
@@ -188,7 +199,12 @@ export default () => {
                     )}
                     <div css={tw`space-y-2`}>
                         {data?.nodes.map((node) => (
-                            <NodeRow key={node.uuid} node={node} onRevoke={() => revoke(node.uuid)} />
+                            <NodeRow
+                                key={node.uuid}
+                                node={node}
+                                onRevoke={() => revoke(node.uuid)}
+                                onChanged={() => mutate()}
+                            />
                         ))}
                     </div>
                 </ContentBox>
