@@ -11,6 +11,7 @@ import Spinner from '@/components/elements/Spinner';
 import routes from '@/routers/routes';
 
 const NodesContainer = React.lazy(() => import('@/components/dashboard/nodes/NodesContainer'));
+const InvitesContainer = React.lazy(() => import('@/components/dashboard/invites/InvitesContainer'));
 
 export default () => {
     const location = useLocation();
@@ -36,6 +37,9 @@ export default () => {
                     <Switch location={location}>
                         <Route path={'/'} exact>
                             <DashboardContainer />
+                        </Route>
+                        <Route path={'/invites'} exact>
+                            <InvitesContainer />
                         </Route>
                         <Route path={'/nodes'} exact>
                             <NodesContainer />

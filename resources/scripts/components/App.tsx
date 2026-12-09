@@ -19,6 +19,7 @@ import Spinner from '@/components/elements/Spinner';
 const DashboardRouter = lazy(() => import(/* webpackChunkName: "dashboard" */ '@/routers/DashboardRouter'));
 const ServerRouter = lazy(() => import(/* webpackChunkName: "server" */ '@/routers/ServerRouter'));
 const AuthenticationRouter = lazy(() => import(/* webpackChunkName: "auth" */ '@/routers/AuthenticationRouter'));
+const InviteContainer = lazy(() => import(/* webpackChunkName: "auth" */ '@/components/auth/InviteContainer'));
 
 interface ExtendedWindow extends Window {
     SiteConfiguration?: SiteSettings;
@@ -68,6 +69,12 @@ const App = () => {
                             <Route path={'/auth'}>
                                 <Spinner.Suspense>
                                     <AuthenticationRouter />
+                                </Spinner.Suspense>
+                            </Route>
+                            {/* Invite links work signed in (join a server) and signed out (sign up). */}
+                            <Route path={'/invite/:token'} exact>
+                                <Spinner.Suspense>
+                                    <InviteContainer />
                                 </Spinner.Suspense>
                             </Route>
                             <AuthenticatedRoute path={'/server/:id'}>
