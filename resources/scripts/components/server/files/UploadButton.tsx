@@ -1,5 +1,6 @@
-import axios, { AxiosProgressEvent } from 'axios';
-import getFileUploadUrl from '@/api/server/files/getFileUploadUrl';
+import { getFileUploadUrls } from '@/api/server/files/getFileUploadUrl';
+import uploadTransport from '@/api/server/files/uploadTransport';
+import { chunkedUpload } from '@/lib/chunkedUpload';
 import tw from 'twin.macro';
 import { Button } from '@/components/elements/button/index';
 import React, { useEffect, useRef } from 'react';
@@ -57,8 +58,8 @@ export default ({ className }: WithClassname) => {
         return () => timeouts.value.forEach(clearTimeout);
     }, []);
 
-    const onUploadProgress = (data: AxiosProgressEvent, name: string) => {
-        setUploadProgress({ name, loaded: data.loaded });
+    const onUploadProgress = (loaded: number, name: string) => {
+        setUploadProgress({ name, loaded });
     };
 
     const onFileSubmission = (files: FileList) => {
@@ -75,21 +76,21 @@ export default ({ className }: WithClassname) => {
                 data: { abort: controller, loaded: 0, total: file.size },
             });
 
+            // Each file gets its own single-use token and is sent in chunks, so uploads of any
+            // size work through Cloudflare and resume after a dropped connection.
             return () =>
-                getFileUploadUrl(uuid).then((url) =>
-                    axios
-                        .post(
-                            url,
-                            { files: file },
-                            {
-                                signal: controller.signal,
-                                headers: { 'Content-Type': 'multipart/form-data' },
-                                params: { directory },
-                                onUploadProgress: (data) => onUploadProgress(data, file.name),
-                            }
-                        )
-                        .then(() => timeouts.value.push(setTimeout(() => removeFileUpload(file.name), 500)))
-                );
+                getFileUploadUrls(uuid)
+                    .then(({ sessionUrl }) =>
+                        chunkedUpload({
+                            file,
+                            sessionUrl,
+                            directory,
+                            transport: uploadTransport,
+                            signal: controller.signal,
+                            onProgress: (loaded) => onUploadProgress(loaded, file.name),
+                        })
+                    )
+                    .then(() => timeouts.value.push(setTimeout(() => removeFileUpload(file.name), 500)));
         });
 
         Promise.all(uploads.map((fn) => fn()))

@@ -29,6 +29,20 @@ return [
         'public_url' => env('GATEWAY_PUBLIC_URL', ''),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cloudflare
+    |--------------------------------------------------------------------------
+    |
+    | Turn trust_header on only when the Panel is reached through Cloudflare
+    | (Tunnel or proxied DNS): the visitor IP is then read from CF-Connecting-IP
+    | on requests that arrive from TRUSTED_PROXIES.
+    */
+
+    'cloudflare' => [
+        'trust_header' => (bool) env('TRUST_CLOUDFLARE_HEADER', false),
+    ],
+
     'pairing' => [
         'enabled' => (bool) env('VAMANAGER_PAIRING_ENABLED', true),
         'code_ttl' => (int) env('VAMANAGER_PAIRING_CODE_TTL', 15), // minutes

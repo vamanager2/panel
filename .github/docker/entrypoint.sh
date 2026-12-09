@@ -66,6 +66,47 @@ else
   rm -rf /etc/nginx/http.d/default.conf
 fi
 
+## route node tunnels and browser -> node traffic to vamanager2-gateway
+mkdir -p /etc/nginx/vamanager2
+if [ -n "$GATEWAY_UPSTREAM" ]; then
+  echo "Routing /api/node/connect and /api/node-proxy/ to $GATEWAY_UPSTREAM."
+  cat > /etc/nginx/vamanager2/gateway.conf <<EOF
+# Written by entrypoint.sh from GATEWAY_UPSTREAM. Resolved per request, so a restarted
+# gateway container is found again.
+resolver ${GATEWAY_RESOLVER:-127.0.0.11} valid=10s ipv6=off;
+
+location = /api/node/connect {
+    set \$vam2_gateway http://$GATEWAY_UPSTREAM;
+    proxy_pass \$vam2_gateway;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_read_timeout 1d;
+    proxy_send_timeout 1d;
+    proxy_buffering off;
+}
+
+location /api/node-proxy/ {
+    set \$vam2_gateway http://$GATEWAY_UPSTREAM;
+    proxy_pass \$vam2_gateway;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection \$http_connection;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_read_timeout 1h;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    # uploads arrive in chunks of at most 50 MiB
+    client_max_body_size 60m;
+}
+EOF
+else
+  rm -f /etc/nginx/vamanager2/gateway.conf
+fi
+
 if [[ -z $DB_PORT ]]; then
   echo -e "DB_PORT not specified, defaulting to 3306"
   DB_PORT=3306
