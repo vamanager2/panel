@@ -122,3 +122,18 @@ Route::group(['prefix' => '/nests'], function () {
         Route::get('/{egg:id}', [Application\Nests\EggController::class, 'view'])->name('api.application.nests.eggs.view');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Invite Controller Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /api/application/invites
+|
+*/
+Route::group(['prefix' => '/invites'], function () {
+    Route::get('/', [Application\Invites\InviteController::class, 'index'])->name('api.application.invites');
+    Route::get('/{invite:id}', [Application\Invites\InviteController::class, 'view'])->name('api.application.invites.view');
+    Route::post('/', [Application\Invites\InviteController::class, 'store']);
+    Route::delete('/{invite:id}', [Application\Invites\InviteController::class, 'delete']);
+});
