@@ -3,7 +3,7 @@ name: Docker
 on:
   push:
     branches:
-      - 1.0-develop
+      - vamanager2/main
   release:
     types:
       - published
@@ -24,7 +24,7 @@ jobs:
         id: docker_meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/pterodactyl/panel
+          images: ghcr.io/${{ github.repository_owner }}/panel
           flavor: |
             latest=false
           tags: |

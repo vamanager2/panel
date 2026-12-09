@@ -1,0 +1,28 @@
+# Variant without Cloudflare: Caddy publishes ports 80/443 and gets a certificate from
+# Let's Encrypt for PANEL_DOMAIN (its DNS record must point to this server).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+services:
+  # Not started in this variant.
+  cloudflared:
+    profiles: ["cloudflare"]
+
+  panel:
+    environment:
+      # Caddy is the only proxy; a CF-Connecting-IP header would come from the visitor.
+      TRUST_CLOUDFLARE_HEADER: "false"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - panel
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PANEL_DOMAIN: ${PANEL_DOMAIN:?set PANEL_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data

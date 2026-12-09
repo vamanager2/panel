@@ -1,0 +1,99 @@
+# VAManager 2.0 Panel behind a Cloudflare Tunnel.
+#
+#   cp .env.example .env    # then fill in the values
+#   docker compose up -d
+#   docker compose exec panel php artisan p:user:make
+#
+# No ports are published: cloudflared makes an outbound connection to Cloudflare, and in
+# the Cloudflare dashboard the tunnel's public hostname points to http://panel:80. Nodes
+# connect through the same hostname (wss://<host>/api/node/connect), so they need no
+# open ports either. For a server without Cloudflare, see docker-compose.caddy.yml.
+name: vamanager2
+
+services:
+  database:
+    image: mariadb:11
+    restart: unless-stopped
+    volumes:
+      - ./data/database:/var/lib/mysql
+    environment:
+      MARIADB_DATABASE: panel
+      MARIADB_USER: vamanager2
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - ./data/redis:/data
+
+  # Web server, PHP, the queue worker (installs, file operations, mail) and the scheduler.
+  panel:
+    image: ${PANEL_IMAGE:-ghcr.io/vamanager2/panel:latest}
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    volumes:
+      - ./data/var:/app/var
+      - ./data/logs:/app/storage/logs
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL in .env}
+      APP_ENV: production
+      APP_ENVIRONMENT_ONLY: "false"
+      APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+      APP_SERVICE_AUTHOR: ${APP_SERVICE_AUTHOR:-noreply@example.com}
+      DB_HOST: database
+      DB_PORT: "3306"
+      DB_DATABASE: panel
+      DB_USERNAME: vamanager2
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      QUEUE_DRIVER: redis
+      REDIS_HOST: cache
+      HASHIDS_LENGTH: "8"
+      VAMANAGER_EDITION: ${VAMANAGER_EDITION:-selfhosted}
+      # vamanager2-gateway: the Panel reaches nodes through it, and the panel's nginx
+      # forwards /api/node/connect and /api/node-proxy/ to it.
+      GATEWAY_INTERNAL_URL: http://gateway:8081
+      GATEWAY_SECRET: ${GATEWAY_SECRET:?set GATEWAY_SECRET in .env}
+      GATEWAY_UPSTREAM: gateway:8081
+      # Requests arrive from cloudflared on the private Docker network; the visitor's
+      # address is in CF-Connecting-IP.
+      TRUSTED_PROXIES: private
+      TRUST_CLOUDFLARE_HEADER: "true"
+      MAIL_DRIVER: ${MAIL_DRIVER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM: ${MAIL_FROM:-noreply@example.com}
+
+  # Holds the outbound tunnels of the nodes. Not reachable from outside except through
+  # the two paths the panel forwards; its /internal API is only used by the Panel.
+  gateway:
+    image: ${GATEWAY_IMAGE:-ghcr.io/vamanager2/gateway:latest}
+    restart: unless-stopped
+    environment:
+      GATEWAY_SECRET: ${GATEWAY_SECRET}
+      GATEWAY_PANEL_URL: http://panel
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    depends_on:
+      - panel
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}

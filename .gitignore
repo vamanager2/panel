@@ -19,11 +19,14 @@ _ide_helper_models.php
 public/assets/manifest.json
 
 # For local development with docker
-# Remove if we ever put the Dockerfile in the repo
-.dockerignore
 docker-compose.*
 !docker-compose.example.yml
 !docker-compose.example.yaml
+# Production deployment files (docker/.env holds secrets and stays ignored)
+!docker/docker-compose.yml
+!docker/docker-compose.caddy.yml
+!docker/.env.example
+docker/data/
 
 # for image related files
 misc

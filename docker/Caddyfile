@@ -1,0 +1,6 @@
+{$PANEL_DOMAIN} {
+	reverse_proxy panel:80 {
+		# Only Cloudflare may set this header; behind Caddy it would be spoofed.
+		header_up -CF-Connecting-IP
+	}
+}
