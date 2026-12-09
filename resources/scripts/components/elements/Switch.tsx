@@ -12,26 +12,34 @@ const ToggleContainer = styled.div`
         ${tw`hidden`};
 
         &:checked + label {
-            ${tw`bg-primary-500 border-primary-700 shadow-none`};
+            background-color: rgb(var(--vm-accent-600));
         }
 
         &:checked + label:before {
-            right: 0.125rem;
+            right: 2px;
         }
     }
 
+    /* Square lever: recessed track, bevelled block knob. */
     & > label {
-        ${tw`mb-0 block overflow-hidden cursor-pointer bg-neutral-400 border border-neutral-700 rounded-full h-6 shadow-inner`};
-        transition: all 75ms linear;
+        ${tw`mb-0 block overflow-hidden cursor-pointer h-6`};
+        background-color: rgb(var(--vm-neutral-900));
+        border: 2px solid rgb(var(--vm-edge));
+        border-radius: 0;
+        box-shadow: inset 2px 2px 0 0 var(--vm-bevel-lo);
+        transition: background-color 75ms linear;
 
         &::before {
-            ${tw`absolute block bg-white border h-5 w-5 rounded-full`};
-            top: 0.125rem;
-            right: calc(50% + 0.125rem);
-            //width: 1.25rem;
-            //height: 1.25rem;
+            ${tw`absolute block`};
+            width: 1.25rem;
+            height: 1rem;
+            top: 4px;
+            right: calc(50% + 2px);
+            background-color: rgb(var(--vm-neutral-200));
+            border: 2px solid rgb(var(--vm-edge));
+            box-shadow: inset -2px -2px 0 0 var(--vm-bevel-lo);
             content: '';
-            transition: all 75ms ease-in;
+            transition: right 75ms steps(3);
         }
     }
 `;

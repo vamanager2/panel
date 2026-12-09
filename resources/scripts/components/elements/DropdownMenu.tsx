@@ -9,11 +9,14 @@ interface Props {
 }
 
 export const DropdownButtonRow = styled.button<{ danger?: boolean }>`
-    ${tw`p-2 flex items-center rounded w-full text-neutral-500`};
-    transition: 150ms all ease;
+    ${tw`p-2 flex items-center w-full text-neutral-200`};
+    transition: background-color 80ms linear;
 
     &:hover {
-        ${(props) => (props.danger ? tw`text-red-700 bg-red-100` : tw`text-neutral-700 bg-neutral-100`)};
+        ${(props) =>
+            props.danger
+                ? 'background-color: rgb(var(--vm-danger)); color: rgb(var(--vm-danger-fg));'
+                : tw`text-neutral-50 bg-neutral-500`};
     }
 `;
 
@@ -94,7 +97,7 @@ class DropdownMenu extends React.PureComponent<Props, State> {
                             this.setState({ visible: false });
                         }}
                         style={{ width: '12rem' }}
-                        css={tw`absolute bg-white p-2 rounded border border-neutral-700 shadow-lg text-neutral-500 z-50`}
+                        css={tw`absolute bg-neutral-700 p-1 border-2 border-edge shadow text-neutral-200 z-50`}
                     >
                         {this.props.children}
                     </div>

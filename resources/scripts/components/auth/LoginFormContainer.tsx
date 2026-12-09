@@ -4,6 +4,7 @@ import styled from 'styled-components/macro';
 import { breakpoint } from '@/theme';
 import FlashMessageRender from '@/components/FlashMessageRender';
 import tw from 'twin.macro';
+import { stonePanel } from '@/assets/css/blocky';
 
 type Props = React.DetailedHTMLProps<React.FormHTMLAttributes<HTMLFormElement>, HTMLFormElement> & {
     title?: string;
@@ -30,15 +31,15 @@ const Container = styled.div`
 
 export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => (
     <Container>
-        {title && <h2 css={tw`text-3xl text-center text-neutral-100 font-medium py-4`}>{title}</h2>}
+        {title && <h1 css={tw`text-2xl text-center text-neutral-100 py-4`}>{title}</h1>}
         <FlashMessageRender css={tw`mb-2 px-1`} />
         <Form {...props} ref={ref}>
-            <div css={tw`md:flex w-full bg-white shadow-lg rounded-lg p-6 md:pl-0 mx-1`}>
+            <div css={[stonePanel, tw`md:flex md:gap-6 w-full p-6 mx-1`]}>
                 <div css={tw`flex-none select-none mb-6 md:mb-0 self-center`}>
                     <img
                         src={'/assets/brand/icon.svg'}
                         alt={'VAManager 2.0'}
-                        css={tw`block w-32 md:w-48 mx-auto`}
+                        css={tw`block w-24 md:w-32 mx-auto`}
                         style={{ imageRendering: 'pixelated' }}
                     />
                 </div>

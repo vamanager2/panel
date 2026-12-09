@@ -11,8 +11,7 @@ import {
 import { DeepPartial } from 'ts-essentials';
 import { useState } from 'react';
 import { deepmerge, deepmergeCustom } from 'deepmerge-ts';
-import { theme } from 'twin.macro';
-import { hexToRgba } from '@/lib/helpers';
+import { themeColor } from '@/lib/themeColors';
 
 ChartJS.register(LineElement, PointElement, Filler, LinearScale);
 
@@ -45,15 +44,15 @@ const options: ChartOptions<'line'> = {
             type: 'linear',
             grid: {
                 display: true,
-                color: theme('colors.gray.700'),
+                color: themeColor('neutral-600'),
                 drawBorder: false,
             },
             ticks: {
                 display: true,
                 count: 3,
-                color: theme('colors.gray.200'),
+                color: themeColor('neutral-300'),
                 font: {
-                    family: theme('fontFamily.sans'),
+                    family: '"JetBrains Mono Variable", ui-monospace, monospace',
                     size: 11,
                     weight: '400',
                 },
@@ -65,7 +64,9 @@ const options: ChartOptions<'line'> = {
             radius: 0,
         },
         line: {
-            tension: 0.15,
+            // Straight segments read as "pixel" better than smoothed curves.
+            tension: 0,
+            borderWidth: 2,
         },
     },
 };
@@ -91,8 +92,8 @@ function getEmptyData(label: string, sets = 1, callback?: ChartDatasetCallback |
                         fill: true,
                         label,
                         data: Array(20).fill(-5),
-                        borderColor: theme('colors.cyan.400'),
-                        backgroundColor: hexToRgba(theme('colors.cyan.700'), 0.5),
+                        borderColor: themeColor('accent-400'),
+                        backgroundColor: themeColor('accent-700', 0.35),
                     },
                     index
                 )

@@ -9,7 +9,7 @@ import { ScrollDownHelperAddon } from '@/plugins/XtermScrollDownHelperAddon';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
 import { ServerContext } from '@/state/server';
 import { usePermissions } from '@/plugins/usePermissions';
-import { theme as th } from 'twin.macro';
+import { colorizeLogLine } from '@/lib/consoleColors';
 import useEventListener from '@/plugins/useEventListener';
 import { debounce } from 'debounce';
 import { usePersistedState } from '@/plugins/usePersistedState';
@@ -20,34 +20,40 @@ import { ChevronDoubleRightIcon } from '@heroicons/react/solid';
 import 'xterm/css/xterm.css';
 import styles from './style.module.css';
 
+const MONO_FONT = '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace';
+
+// The console stays dark in both site themes (like an in-game chat box).
+// ANSI colours are tuned for >= 4.5:1 contrast on the #121316 background.
 const theme = {
-    background: th`colors.black`.toString(),
+    background: '#121316',
+    foreground: '#e8e6e1',
     cursor: 'transparent',
-    black: th`colors.black`.toString(),
-    red: '#E54B4B',
-    green: '#9ECE58',
-    yellow: '#FAED70',
-    blue: '#396FE2',
-    magenta: '#BB80B3',
-    cyan: '#2DDAFD',
-    white: '#d0d0d0',
-    brightBlack: 'rgba(255, 255, 255, 0.2)',
-    brightRed: '#FF5370',
-    brightGreen: '#C3E88D',
-    brightYellow: '#FFCB6B',
-    brightBlue: '#82AAFF',
-    brightMagenta: '#C792EA',
-    brightCyan: '#89DDFF',
+    black: '#121316',
+    red: '#ff6b5a',
+    green: '#8cc85f',
+    yellow: '#f2c94c',
+    blue: '#6fa8ff',
+    magenta: '#d98cff',
+    cyan: '#5fd7e0',
+    white: '#d7d5cf',
+    brightBlack: '#8b8981',
+    brightRed: '#ff8a7a',
+    brightGreen: '#a6d585',
+    brightYellow: '#ffe07a',
+    brightBlue: '#93bfff',
+    brightMagenta: '#e6adff',
+    brightCyan: '#8fe8ee',
     brightWhite: '#ffffff',
-    selection: '#FAF089',
+    selection: 'rgba(111, 181, 70, 0.45)',
 };
 
 const terminalProps: ITerminalOptions = {
     disableStdin: true,
     cursorStyle: 'underline',
     allowTransparency: true,
-    fontSize: 12,
-    fontFamily: th('fontFamily.mono'),
+    fontSize: 13,
+    lineHeight: 1.15,
+    fontFamily: MONO_FONT,
     rows: 30,
     theme: theme,
 };
@@ -74,8 +80,10 @@ export default () => {
         z-index: 10;
     }`;
 
-    const handleConsoleOutput = (line: string, prelude = false) =>
-        terminal.writeln((prelude ? TERMINAL_PRELUDE : '') + line.replace(/(?:\r\n|\r|\n)$/im, '') + '\u001b[0m');
+    const handleConsoleOutput = (line: string, prelude = false) => {
+        const text = line.replace(/(?:\r\n|\r|\n)$/im, '');
+        terminal.writeln((prelude ? TERMINAL_PRELUDE + text : colorizeLogLine(text)) + '\u001b[0m');
+    };
 
     const handleTransferStatus = (status: string) => {
         switch (status) {
@@ -140,6 +148,12 @@ export default () => {
             fitAddon.fit();
             searchBar.addNewStyle(zIndex);
 
+            // xterm measures glyphs when it opens; re-measure once the bundled mono font has loaded.
+            document.fonts?.ready.then(() => {
+                terminal.setOption('fontFamily', MONO_FONT);
+                fitAddon.fit();
+            });
+
             // Add support for capturing keys
             terminal.attachCustomKeyEventHandler((e: KeyboardEvent) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
@@ -201,9 +215,7 @@ export default () => {
     return (
         <div className={classNames(styles.terminal, 'relative')}>
             <SpinnerOverlay visible={!connected} size={'large'} />
-            <div
-                className={classNames(styles.container, styles.overflows_container, { 'rounded-b': !canSendCommands })}
-            >
+            <div className={classNames(styles.container, styles.overflows_container)}>
                 <div className={'h-full'}>
                     <div id={styles.terminal} ref={ref} />
                 </div>
@@ -220,12 +232,7 @@ export default () => {
                         autoCorrect={'off'}
                         autoCapitalize={'none'}
                     />
-                    <div
-                        className={classNames(
-                            'text-gray-100 peer-focus:text-gray-50 peer-focus:animate-pulse',
-                            styles.command_icon
-                        )}
-                    >
+                    <div className={classNames('text-accent-400 peer-focus:text-accent-300', styles.command_icon)}>
                         <ChevronDoubleRightIcon className={'w-4 h-4'} />
                     </div>
                 </div>

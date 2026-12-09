@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <title>{{ config('app.name', 'VAManager 2.0') }}</title>
 
         @section('meta')
             <meta charset="utf-8">
             <meta http-equiv="X-UA-Compatible" content="IE=edge">
-            <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+            <meta content="width=device-width, initial-scale=1" name="viewport">
             <meta name="csrf-token" content="{{ csrf_token() }}">
             <meta name="robots" content="noindex">
             <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
@@ -16,6 +16,10 @@
             <link rel="manifest" href="/favicons/manifest.json">
             <link rel="shortcut icon" href="/favicons/favicon.ico">
             <meta name="theme-color" content="#1b1d21">
+            <script>
+                /* Apply the saved light/dark choice before first paint (see resources/scripts/lib/colorScheme.ts). */
+                try { var t = localStorage.getItem('vm-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+            </script>
         @show
 
         @section('user-data')

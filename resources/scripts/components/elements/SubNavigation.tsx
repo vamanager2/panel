@@ -1,8 +1,8 @@
 import styled from 'styled-components/macro';
-import tw, { theme } from 'twin.macro';
+import tw from 'twin.macro';
 
 const SubNavigation = styled.div`
-    ${tw`w-full bg-neutral-700 shadow overflow-x-auto`};
+    ${tw`w-full bg-neutral-800 border-b-2 border-edge overflow-x-auto`};
 
     & > div {
         ${tw`flex items-center text-sm mx-auto px-2`};
@@ -10,7 +10,7 @@ const SubNavigation = styled.div`
 
         & > a,
         & > div {
-            ${tw`inline-block py-3 px-4 text-neutral-300 no-underline whitespace-nowrap transition-all duration-150`};
+            ${tw`inline-block py-3 px-4 font-header text-neutral-300 no-underline whitespace-nowrap transition-colors duration-100`};
 
             &:not(:first-of-type) {
                 ${tw`ml-2`};
@@ -22,8 +22,8 @@ const SubNavigation = styled.div`
 
             &:active,
             &.active {
-                ${tw`text-neutral-100`};
-                box-shadow: inset 0 -2px ${theme`colors.cyan.600`.toString()};
+                ${tw`text-neutral-100 bg-neutral-700`};
+                box-shadow: inset 0 -3px 0 0 rgb(var(--vm-accent-600));
             }
         }
     }

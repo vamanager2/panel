@@ -1,11 +1,27 @@
+/*
+ * VAManager 2.0 block buttons: 2px hard edge, inset bevel (light top-left, dark bottom-right),
+ * square corners, and a pressed state that drops 2px. Colours come from theme-vars.css.
+ */
 .button {
     @apply px-4 py-2 inline-flex items-center justify-center;
-    @apply rounded text-base font-semibold transition-all duration-100;
-    @apply focus:ring-[3px] focus:ring-offset-2 focus:ring-offset-gray-700 focus:ring-opacity-50;
+    position: relative;
+    border: 2px solid rgb(var(--vm-edge));
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 0 var(--vm-bevel-hi), inset -2px -2px 0 0 var(--vm-bevel-lo);
+    font-family: Silkscreen, 'Inter Variable', system-ui, sans-serif;
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    transition: background-color 80ms linear, color 80ms linear;
+
+    &:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: inset 2px 2px 0 0 var(--vm-bevel-lo);
+    }
 
     /* Sizing Controls */
     &.small {
-        @apply px-4 py-0 h-8 font-normal text-sm focus:ring-2;
+        @apply px-3 py-0 h-8 text-sm;
     }
 
     &.large {
@@ -13,7 +29,10 @@
     }
 
     &.secondary {
-        @apply text-gray-50 bg-transparent;
+        background-color: transparent;
+        box-shadow: none;
+        color: rgb(var(--vm-neutral-200));
+        border-color: rgb(var(--vm-neutral-bg-500));
 
         &:disabled {
             background: transparent !important;
@@ -22,6 +41,7 @@
 
     &:disabled {
         @apply cursor-not-allowed;
+        opacity: 0.6;
     }
 
     &.square {
@@ -34,40 +54,46 @@
 }
 
 .primary {
-    @apply bg-blue-600 text-blue-50;
-    @apply hover:bg-blue-500 active:bg-blue-500 focus:ring-blue-400 focus:ring-opacity-75;
+    background-color: rgb(var(--vm-accent-600));
+    color: rgb(var(--vm-accent-50));
 
-    &.secondary {
-        @apply hover:bg-blue-600 active:bg-blue-600;
+    &:hover:not(:disabled) {
+        background-color: rgb(var(--vm-accent-500));
     }
 
-    &:disabled {
-        @apply bg-blue-500/75 text-blue-200/75;
+    &.secondary:hover:not(:disabled) {
+        background-color: rgb(var(--vm-accent-600));
+        border-color: rgb(var(--vm-edge));
+        color: rgb(var(--vm-accent-50));
     }
 }
 
 .text {
-    @apply bg-gray-500 text-gray-50;
-    @apply hover:bg-gray-400 active:bg-gray-400 focus:ring-gray-300 focus:ring-opacity-50;
+    background-color: rgb(var(--vm-neutral-bg-500));
+    color: rgb(var(--vm-neutral-50));
 
-    &.secondary {
-        @apply hover:bg-gray-500 active:bg-gray-500;
+    &:hover:not(:disabled) {
+        background-color: rgb(var(--vm-neutral-bg-400));
     }
 
-    &:disabled {
-        @apply bg-gray-500/75 text-gray-200/75;
+    &.secondary:hover:not(:disabled) {
+        background-color: rgb(var(--vm-neutral-bg-500));
+        border-color: rgb(var(--vm-edge));
+        color: rgb(var(--vm-neutral-50));
     }
 }
 
 .danger {
-    @apply bg-red-600 text-gray-50;
-    @apply hover:bg-red-500 active:bg-red-500 focus:ring-red-400 focus:ring-opacity-75;
+    background-color: rgb(var(--vm-danger));
+    color: rgb(var(--vm-danger-fg));
 
-    &.secondary {
-        @apply hover:bg-red-600 active:bg-red-600;
+    &:hover:not(:disabled) {
+        filter: brightness(1.08);
     }
 
-    &:disabled {
-        @apply bg-red-600/75 text-red-50/75;
+    &.secondary:hover:not(:disabled) {
+        background-color: rgb(var(--vm-danger));
+        border-color: rgb(var(--vm-edge));
+        color: rgb(var(--vm-danger-fg));
     }
 }

@@ -1,16 +1,15 @@
 .stat_block {
-    @apply flex items-center rounded shadow-lg relative;
+    @apply flex items-center relative bg-neutral-700;
     @apply col-span-3 md:col-span-2 lg:col-span-6;
     @apply px-3 py-2 md:p-3 lg:p-4;
-
-    & > .status_bar {
-        @apply w-1 h-full absolute left-0 top-0 rounded-l sm:hidden;
-    }
+    border: 2px solid rgb(var(--vm-edge));
+    box-shadow: inset 2px 2px 0 0 var(--vm-bevel-hi), inset -2px -2px 0 0 var(--vm-bevel-lo);
 
     & > .icon {
-        @apply hidden flex-shrink-0 items-center justify-center rounded-lg shadow-md w-12 h-12;
-        @apply transition-colors duration-500;
+        @apply hidden flex-shrink-0 items-center justify-center w-12 h-12 bg-neutral-900;
         @apply sm:flex sm:mr-4;
+        border: 2px solid rgb(var(--vm-edge));
+        box-shadow: inset 2px 2px 0 0 var(--vm-bevel-lo);
 
         & > svg {
             @apply w-6 h-6 m-auto;
@@ -18,8 +17,11 @@
     }
 }
 
+/* Console: always dark, like an in-game chat box, in both site themes. */
 .terminal {
     @apply flex flex-col w-full;
+    border: 2px solid rgb(var(--vm-edge));
+    background-color: #121316;
 
     & .overflows_container {
         @apply -ml-4 sm:ml-0;
@@ -31,7 +33,9 @@
     }
 
     & > .container {
-        @apply rounded-t p-1 sm:p-2 bg-black min-h-[16rem] flex-1 font-mono text-sm;
+        @apply p-1 sm:p-2 min-h-[16rem] flex-1 font-mono text-sm;
+        background-color: #121316;
+        box-shadow: inset 2px 2px 0 0 rgb(0 0 0 / 0.5);
 
         & #terminal {
             @apply h-full;
@@ -41,23 +45,37 @@
             }
 
             &::-webkit-scrollbar-thumb {
-                @apply bg-gray-900;
+                background: #4a4e56;
             }
         }
     }
 
     & .command_icon {
-        @apply flex items-center top-0 left-0 absolute z-10 select-none h-full px-3 transition-colors duration-100;
+        @apply flex items-center top-0 left-0 absolute z-10 select-none h-full px-3;
     }
 
     & .command_input {
-        @apply relative bg-gray-900 px-2 text-gray-100 pl-10 pr-4 py-2 w-full font-mono text-sm sm:rounded-b;
+        @apply relative pl-10 pr-4 py-2 w-full font-mono text-sm;
         @apply focus:ring-0 outline-none focus-visible:outline-none;
-        @apply border-0 border-b-2 border-transparent transition-colors duration-100;
-        @apply active:border-cyan-500 focus:border-cyan-500;
+        background-color: #1b1d21;
+        color: #e8e6e1;
+        border: 0;
+        border-top: 2px solid #121316;
+        border-bottom: 2px solid transparent;
+        transition: border-color 100ms linear;
+
+        &::placeholder {
+            color: #9a9890;
+        }
+
+        &:focus {
+            border-bottom-color: #8cc85f;
+        }
     }
 }
 
 .chart_container {
-    @apply bg-gray-600 rounded shadow-lg pt-2 border-b-4 border-gray-700 relative;
+    @apply bg-neutral-700 pt-2 relative;
+    border: 2px solid rgb(var(--vm-edge));
+    box-shadow: inset 2px 2px 0 0 var(--vm-bevel-hi), inset -2px -2px 0 0 var(--vm-bevel-lo);
 }

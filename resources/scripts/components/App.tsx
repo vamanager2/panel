@@ -12,6 +12,7 @@ import { history } from '@/components/history';
 import { setupInterceptors } from '@/api/interceptors';
 import AuthenticatedRoute from '@/components/elements/AuthenticatedRoute';
 import { ServerContext } from '@/state/server';
+import '@/assets/css/theme-vars.css';
 import '@/assets/tailwind.css';
 import Spinner from '@/components/elements/Spinner';
 
