@@ -95,6 +95,8 @@ Route::group([
         Route::post('/write', [Client\Servers\FileController::class, 'write']);
         Route::post('/compress', [Client\Servers\FileController::class, 'compress']);
         Route::post('/decompress', [Client\Servers\FileController::class, 'decompress']);
+        Route::get('/operations/{operation}', [Client\Servers\FileController::class, 'operation'])
+            ->where('operation', '[0-9a-f-]{36}');
         Route::post('/delete', [Client\Servers\FileController::class, 'delete']);
         Route::post('/create-folder', [Client\Servers\FileController::class, 'create']);
         Route::post('/chmod', [Client\Servers\FileController::class, 'chmod']);

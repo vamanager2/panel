@@ -8,10 +8,13 @@ use Pterodactyl\Enum\JwtScope;
 use Pterodactyl\Models\Server;
 use Illuminate\Http\JsonResponse;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Jobs\RunFileOperationJob;
 use Pterodactyl\Services\Nodes\NodeJWTService;
+use Pterodactyl\Services\Files\FileOperationTracker;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
 use Pterodactyl\Transformers\Api\Client\FileObjectTransformer;
 use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Pterodactyl\Http\Requests\Api\Client\Servers\Files\CopyFileRequest;
 use Pterodactyl\Http\Requests\Api\Client\Servers\Files\PullFileRequest;
 use Pterodactyl\Http\Requests\Api\Client\Servers\Files\ListFilesRequest;
@@ -32,6 +35,7 @@ class FileController extends ClientApiController
     public function __construct(
         private NodeJWTService $jwtService,
         private DaemonFileRepository $fileRepository,
+        private FileOperationTracker $operations,
     ) {
         parent::__construct();
     }
@@ -170,43 +174,67 @@ class FileController extends ClientApiController
     }
 
     /**
-     * @throws \Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException
+     * Compress files into an archive. Runs as a queued job: the response describes the
+     * operation, which the client polls at /files/operations/{id}.
      */
-    public function compress(CompressFilesRequest $request, Server $server): array
+    public function compress(CompressFilesRequest $request, Server $server): JsonResponse
     {
-        $file = $this->fileRepository->setServer($server)->compressFiles(
-            $request->input('root'),
-            $request->input('files')
-        );
+        $operation = $this->startOperation($server, RunFileOperationJob::COMPRESS, $request->input('root'), $request->input('files'));
 
         Activity::event('server:file.compress')
             ->property('directory', $request->input('root'))
             ->property('files', $request->input('files'))
             ->log();
 
-        return $this->fractal->item($file)
-            ->transformWith($this->getTransformer(FileObjectTransformer::class))
-            ->toArray();
+        return $operation;
     }
 
     /**
-     * @throws \Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException
+     * Extract an archive. Runs as a queued job like compress().
      */
     public function decompress(DecompressFilesRequest $request, Server $server): JsonResponse
     {
-        set_time_limit(300);
-
-        $this->fileRepository->setServer($server)->decompressFile(
-            $request->input('root'),
-            $request->input('file')
-        );
+        $operation = $this->startOperation($server, RunFileOperationJob::DECOMPRESS, $request->input('root'), [$request->input('file')]);
 
         Activity::event('server:file.decompress')
             ->property('directory', $request->input('root'))
             ->property('files', $request->input('file'))
             ->log();
 
-        return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
+        return $operation;
+    }
+
+    /**
+     * The state of a compress/decompress operation.
+     */
+    public function operation(ListFilesRequest $request, Server $server, string $operation): JsonResponse
+    {
+        $op = $this->operations->find($server, $operation);
+        if (is_null($op)) {
+            throw new NotFoundHttpException();
+        }
+
+        return new JsonResponse($this->presentOperation($op));
+    }
+
+    private function startOperation(Server $server, string $type, ?string $root, array $files): JsonResponse
+    {
+        $id = $this->operations->start($server, $type);
+        RunFileOperationJob::dispatch($server, $id, $type, $root ?? '/', $files);
+
+        return new JsonResponse($this->presentOperation($this->operations->find($server, $id)), JsonResponse::HTTP_ACCEPTED);
+    }
+
+    private function presentOperation(array $op): array
+    {
+        $attributes = ['id' => $op['id'], 'type' => $op['type'], 'status' => $op['status'], 'error' => $op['error'] ?? null, 'file' => null];
+        if (!empty($op['result'])) {
+            $attributes['file'] = $this->fractal->item($op['result'])
+                ->transformWith($this->getTransformer(FileObjectTransformer::class))
+                ->toArray();
+        }
+
+        return ['object' => 'file_operation', 'attributes' => $attributes];
     }
 
     /**

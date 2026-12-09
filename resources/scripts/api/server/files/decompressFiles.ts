@@ -1,13 +1,7 @@
 import http from '@/api/http';
+import { waitForFileOperation } from '@/api/server/files/fileOperation';
 
 export default async (uuid: string, directory: string, file: string): Promise<void> => {
-    await http.post(
-        `/api/client/servers/${uuid}/files/decompress`,
-        { root: directory, file },
-        {
-            timeout: 300000,
-            timeoutErrorMessage:
-                'It looks like this archive is taking a long time to be unarchived. Once completed the unarchived files will appear.',
-        }
-    );
+    const { data } = await http.post(`/api/client/servers/${uuid}/files/decompress`, { root: directory, file });
+    await waitForFileOperation(uuid, data.attributes);
 };
