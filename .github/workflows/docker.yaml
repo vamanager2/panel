@@ -7,6 +7,13 @@ on:
   release:
     types:
       - published
+  # Build the image for an existing release tag, e.g. one tagged before Actions were enabled:
+  #   gh workflow run docker.yaml -f tag=v2.0.0
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v2.0.0)"
+        required: true
 
 jobs:
   push:
@@ -19,6 +26,8 @@ jobs:
     steps:
       - name: Code checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Docker metadata
         id: docker_meta
@@ -28,9 +37,10 @@ jobs:
           flavor: |
             latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.event_name == 'release' && github.event.action == 'published' && github.event.release.prerelease == false }}
+            type=raw,value=latest,enable=${{ (github.event_name == 'release' && github.event.action == 'published' && github.event.release.prerelease == false) || (github.event_name == 'workflow_dispatch' && !contains(inputs.tag, '-')) }}
+            type=raw,value=${{ inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
             type=ref,event=tag
-            type=ref,event=branch
+            type=ref,event=branch,enable=${{ github.event_name != 'workflow_dispatch' }}
 
       - name: Setup QEMU
         uses: docker/setup-qemu-action@v3
@@ -47,9 +57,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update version
-        if: "github.event_name == 'release' && github.event.action == 'published'"
+        if: "(github.event_name == 'release' && github.event.action == 'published') || github.event_name == 'workflow_dispatch'"
         env:
-          REF: ${{ github.event.release.tag_name }}
+          REF: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           sed -i "s/    'version' => 'canary',/    'version' => '${REF:1}',/" config/app.php
 
