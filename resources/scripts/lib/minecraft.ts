@@ -95,6 +95,8 @@ export interface PropertyField {
     options?: string[];
     min?: number;
     max?: number;
+    // Minecraft's own default, used while the key is missing from server.properties.
+    def?: string;
 }
 
 export interface PropertySection {
@@ -107,17 +109,25 @@ export const propertySections: PropertySection[] = [
     {
         title: 'General',
         fields: [
-            { key: 'motd', label: 'Message of the day', kind: 'text', description: 'Shown in the server list.' },
-            { key: 'max-players', label: 'Max players', kind: 'number', min: 1, max: 10000 },
+            {
+                key: 'motd',
+                def: 'A Minecraft Server',
+                label: 'Message of the day',
+                kind: 'text',
+                description: 'Shown in the server list.',
+            },
+            { key: 'max-players', def: '20', label: 'Max players', kind: 'number', min: 1, max: 10000 },
             {
                 key: 'online-mode',
+                def: 'true',
                 label: 'Online mode',
                 kind: 'boolean',
                 description: 'Check players against Mojang accounts. Turn off only behind a proxy such as Velocity.',
             },
-            { key: 'pvp', label: 'PvP', kind: 'boolean' },
+            { key: 'pvp', def: 'true', label: 'PvP', kind: 'boolean' },
             {
                 key: 'allow-flight',
+                def: 'false',
                 label: 'Allow flight',
                 kind: 'boolean',
                 description: 'Stops kicks for flying with mods.',
@@ -129,46 +139,73 @@ export const propertySections: PropertySection[] = [
         fields: [
             {
                 key: 'gamemode',
+                def: 'survival',
                 label: 'Game mode',
                 kind: 'select',
                 options: ['survival', 'creative', 'adventure', 'spectator'],
             },
-            { key: 'force-gamemode', label: 'Force game mode on join', kind: 'boolean' },
-            { key: 'difficulty', label: 'Difficulty', kind: 'select', options: ['peaceful', 'easy', 'normal', 'hard'] },
-            { key: 'hardcore', label: 'Hardcore', kind: 'boolean' },
-            { key: 'spawn-monsters', label: 'Spawn monsters', kind: 'boolean' },
-            { key: 'allow-nether', label: 'Allow the Nether', kind: 'boolean' },
-            { key: 'enable-command-block', label: 'Command blocks', kind: 'boolean' },
-            { key: 'spawn-protection', label: 'Spawn protection radius', kind: 'number', min: 0, max: 1000 },
+            { key: 'force-gamemode', def: 'false', label: 'Force game mode on join', kind: 'boolean' },
+            {
+                key: 'difficulty',
+                def: 'easy',
+                label: 'Difficulty',
+                kind: 'select',
+                options: ['peaceful', 'easy', 'normal', 'hard'],
+            },
+            { key: 'hardcore', def: 'false', label: 'Hardcore', kind: 'boolean' },
+            { key: 'spawn-monsters', def: 'true', label: 'Spawn monsters', kind: 'boolean' },
+            { key: 'allow-nether', def: 'true', label: 'Allow the Nether', kind: 'boolean' },
+            { key: 'enable-command-block', def: 'false', label: 'Command blocks', kind: 'boolean' },
+            { key: 'spawn-protection', def: '16', label: 'Spawn protection radius', kind: 'number', min: 0, max: 1000 },
         ],
     },
     {
         title: 'World',
         fields: [
-            { key: 'level-name', label: 'World folder', kind: 'text', description: 'A new name creates a new world.' },
-            { key: 'level-seed', label: 'Seed', kind: 'text', description: 'Only used when a world is created.' },
-            { key: 'view-distance', label: 'View distance', kind: 'number', min: 3, max: 32 },
-            { key: 'simulation-distance', label: 'Simulation distance', kind: 'number', min: 3, max: 32 },
+            {
+                key: 'level-name',
+                def: 'world',
+                label: 'World folder',
+                kind: 'text',
+                description: 'A new name creates a new world.',
+            },
+            {
+                key: 'level-seed',
+                def: '',
+                label: 'Seed',
+                kind: 'text',
+                description: 'Only used when a world is created.',
+            },
+            { key: 'view-distance', def: '10', label: 'View distance', kind: 'number', min: 3, max: 32 },
+            { key: 'simulation-distance', def: '10', label: 'Simulation distance', kind: 'number', min: 3, max: 32 },
         ],
     },
     {
         title: 'Access',
         fields: [
-            { key: 'white-list', label: 'Whitelist', kind: 'boolean', description: 'Only listed players can join.' },
+            {
+                key: 'white-list',
+                def: 'false',
+                label: 'Whitelist',
+                kind: 'boolean',
+                description: 'Only listed players can join.',
+            },
             {
                 key: 'enforce-whitelist',
+                def: 'false',
                 label: 'Enforce whitelist',
                 kind: 'boolean',
                 description: 'Kick online players who are not listed when the whitelist is reloaded.',
             },
             {
                 key: 'enable-rcon',
+                def: 'false',
                 label: 'RCON',
                 kind: 'boolean',
                 description: 'Lets the Panel list every online player, not only the first 12.',
             },
-            { key: 'rcon.password', label: 'RCON password', kind: 'password' },
-            { key: 'rcon.port', label: 'RCON port', kind: 'number', min: 1, max: 65535 },
+            { key: 'rcon.password', def: '', label: 'RCON password', kind: 'password' },
+            { key: 'rcon.port', def: '25575', label: 'RCON port', kind: 'number', min: 1, max: 65535 },
         ],
     },
 ];

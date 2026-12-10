@@ -105,7 +105,8 @@ export default ({ onLoaded }: Props) => {
     };
 
     const field = (f: PropertyField) => {
-        const value = values[f.key] ?? '';
+        const set_ = f.key in values;
+        const value = values[f.key] ?? f.def ?? '';
         const id = `prop-${f.key}`;
         if (f.kind === 'boolean') {
             return (
@@ -145,7 +146,8 @@ export default ({ onLoaded }: Props) => {
                         type={f.kind === 'number' ? 'number' : f.kind === 'password' ? 'password' : 'text'}
                         min={f.min}
                         max={f.max}
-                        value={value}
+                        value={set_ ? value : ''}
+                        placeholder={set_ ? undefined : f.def}
                         readOnly={!canUpdate}
                         autoComplete={'off'}
                         onChange={(e) => set(f.key, e.currentTarget.value)}

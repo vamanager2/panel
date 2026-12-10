@@ -64,8 +64,15 @@ export default ({ list, title, description, offlineMode, reloadKey }: Props) => 
         try {
             if (running) {
                 await sendServerCommand(uuid, accessListCommand(list, action, player));
-                // The server writes the file right after the command.
-                await new Promise((resolve) => setTimeout(resolve, 1500));
+                // The server writes the file shortly after the command; wait until it shows.
+                for (let i = 0; i < 10; i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 600));
+                    const text = await readOptionalFile(uuid, accessListFile[list]);
+                    const listed = parseAccessList(text ?? '[]').some(
+                        (e) => e.name.toLowerCase() === player.toLowerCase()
+                    );
+                    if (listed === (action === 'add')) break;
+                }
             } else {
                 const current = parseAccessList<WhitelistEntry>(
                     (await readOptionalFile(uuid, accessListFile[list])) ?? '[]'
