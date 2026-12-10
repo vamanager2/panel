@@ -1,9 +1,12 @@
 name: Build
 
 on:
+  push:
+    branches:
+      - vamanager2/main
   pull_request:
     branches:
-      - "1.0-develop"
+      - vamanager2/main
 
 jobs:
   ui:
