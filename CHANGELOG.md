@@ -3,6 +3,21 @@ This file is a running track of new features and fixes to each version of the pa
 
 This project follows [Semantic Versioning](http://semver.org) guidelines.
 
+## v2.0.0
+First release of VAManager 2.0, based on Pterodactyl Panel 1.x.
+
+### Added
+* VAManager 2.0 branding and a Minecraft-menu theme with original pixel artwork.
+* Nodes connect out to the Panel through `vamanager2-gateway`: no open ports or port forwarding on nodes.
+* Pairing codes to add nodes, and Setup Mode for self-hosted nodes.
+* Cloudflare support: real visitor IPs, chunked uploads (under Cloudflare's 100 MB limit), long file operations in the queue, Docker setups with Cloudflare Tunnel or Caddy.
+* Public game addresses through a relay (playit.gg or Pangolin) or direct, with optional DNS names and SRV records on Cloudflare.
+* Linux node installer (`/install-node.sh`) and Windows installer downloads.
+* Invites: invite people to a server as Viewer, Operator or Co-owner, or to create an account, by link or email.
+* Minecraft page: who is online, whitelist and operators editor, server.properties form, one-click backups.
+* Cloud and self-hosted editions.
+* Docs: install, Windows nodes, relay, editions, merging upstream.
+
 ## v1.12.3
 ### Fixed
 * Adds a rate limit when changing email addresses on an account to prevent account enumeration.

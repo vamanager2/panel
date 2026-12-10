@@ -17,6 +17,10 @@ export const pixelIcons = {
         d: 'M1 1h14v1h-14zM1 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM1 5h14v1h-14zM1 6h1v1h-1zM6 6h4v1h-4zM14 6h1v1h-1zM1 7h6v1h-6zM9 7h6v1h-6zM1 8h1v1h-1zM6 8h4v1h-4zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM14 12h1v1h-1zM1 13h14v1h-14z',
         shade: 'M2 2h12v1h-12zM2 3h12v1h-12zM2 4h12v1h-12zM2 6h4v1h-4zM10 6h4v1h-4zM7 7h2v1h-2zM2 8h4v1h-4zM10 8h4v1h-4zM2 9h12v1h-12zM2 10h12v1h-12zM2 11h12v1h-12zM2 12h12v1h-12z',
     },
+    block: {
+        d: 'M7 1h2v1h-2zM5 2h2v1h-2zM9 2h2v1h-2zM3 3h2v1h-2zM11 3h2v1h-2zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h1v1h-1zM3 5h2v1h-2zM11 5h2v1h-2zM14 5h1v1h-1zM1 6h1v1h-1zM5 6h2v1h-2zM9 6h2v1h-2zM14 6h1v1h-1zM1 7h1v1h-1zM7 7h2v1h-2zM14 7h1v1h-1zM1 8h1v1h-1zM7 8h2v1h-2zM14 8h1v1h-1zM1 9h1v1h-1zM7 9h2v1h-2zM14 9h1v1h-1zM1 10h1v1h-1zM7 10h2v1h-2zM14 10h1v1h-1zM1 11h1v1h-1zM7 11h2v1h-2zM14 11h1v1h-1zM2 12h2v1h-2zM7 12h2v1h-2zM12 12h2v1h-2zM4 13h2v1h-2zM7 13h2v1h-2zM10 13h2v1h-2zM6 14h4v1h-4z',
+        shade: 'M2 5h1v1h-1zM2 6h3v1h-3zM2 7h5v1h-5zM2 8h5v1h-5zM2 9h5v1h-5zM2 10h5v1h-5zM2 11h5v1h-5zM4 12h3v1h-3zM6 13h1v1h-1z',
+    },
     clock: {
         d: 'M4 1h8v1h-8zM3 2h3v1h-3zM10 2h3v1h-3zM2 3h2v1h-2zM7 3h2v1h-2zM12 3h2v1h-2zM1 4h2v1h-2zM7 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM7 5h2v1h-2zM13 5h2v1h-2zM1 6h1v1h-1zM7 6h2v1h-2zM14 6h1v1h-1zM1 7h1v1h-1zM7 7h5v1h-5zM14 7h1v1h-1zM1 8h1v1h-1zM7 8h5v1h-5zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h2v1h-2zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM2 12h2v1h-2zM12 12h2v1h-2zM3 13h3v1h-3zM10 13h3v1h-3zM4 14h8v1h-8z',
         shade: 'M6 2h4v1h-4zM4 3h3v1h-3zM9 3h3v1h-3zM3 4h4v1h-4zM9 4h4v1h-4zM3 5h4v1h-4zM9 5h4v1h-4zM2 6h5v1h-5zM9 6h5v1h-5zM2 7h5v1h-5zM12 7h2v1h-2zM2 8h5v1h-5zM12 8h2v1h-2zM2 9h12v1h-12zM3 10h10v1h-10zM3 11h10v1h-10zM4 12h8v1h-8zM6 13h4v1h-4z',

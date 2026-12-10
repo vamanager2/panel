@@ -89,6 +89,13 @@ Route::group([
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);
 
+    Route::group(['prefix' => '/minecraft'], function () {
+        Route::get('/players', [Client\Servers\MinecraftController::class, 'players'])
+            ->middleware('throttle:30,1');
+        Route::get('/profile', [Client\Servers\MinecraftController::class, 'profile'])
+            ->middleware('throttle:20,1');
+    });
+
     Route::group(['prefix' => '/databases'], function () {
         Route::get('/', [Client\Servers\DatabaseController::class, 'index']);
         Route::middleware([ResourceLimit::Database->middleware()])
