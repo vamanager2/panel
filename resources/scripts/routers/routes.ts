@@ -23,6 +23,7 @@ import { PixelIconName } from '@/components/elements/PixelIcon';
 
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
+const MinecraftContainer = lazy(() => import('@/components/server/minecraft/MinecraftContainer'));
 
 interface RouteDefinition {
     path: string;
@@ -37,6 +38,8 @@ interface RouteDefinition {
 
 interface ServerRouteDefinition extends RouteDefinition {
     permission: string | string[] | null;
+    // Only shown in the sub-navigation when the server's egg has this feature.
+    eggFeature?: string;
 }
 
 interface Routes {
@@ -82,6 +85,15 @@ export default {
             icon: 'console',
             component: ServerConsole,
             exact: true,
+        },
+        {
+            // Minecraft: Java Edition eggs are the ones with the "eula" feature.
+            path: '/minecraft',
+            permission: ['websocket.*', 'file.*', 'backup.*'],
+            name: 'Minecraft',
+            icon: 'block',
+            component: MinecraftContainer,
+            eggFeature: 'eula',
         },
         {
             path: '/files',
