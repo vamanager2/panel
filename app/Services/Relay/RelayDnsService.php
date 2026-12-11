@@ -65,7 +65,8 @@ class RelayDnsService
                 'proxied' => false,
             ],
         ];
-        if ($mapping->protocol === RelayMapping::TCP) {
+        // Bedrock does not look up SRV records: its players type the port.
+        if ($mapping->protocol === RelayMapping::TCP && !RelayReconciler::isBedrock($server)) {
             $wanted['srv'] = [
                 'type' => 'SRV',
                 'name' => '_minecraft._tcp.' . $fqdn,

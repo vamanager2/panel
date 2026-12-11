@@ -15,7 +15,7 @@
     "file_denylist": [],
     "startup": "./bedrock_server",
     "config": {
-        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-portv6\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-portv6\": \"{{server.build.default.port}}\",\n            \"server-public-ip\": \"{{env.RELAY_PUBLIC_IP}}\",\n            \"server-udp-ports\": \"{{env.RELAY_UDP_PORTS}}\"\n        }\n    }\n}",
         "startup": "{\n    \"done\": \"Server started.\"\n}",
         "logs": "{}",
         "stop": "stop"
