@@ -33,7 +33,17 @@ const CopyButton = ({ text }: { text: string }) => {
     );
 };
 
-const ManualStep = ({ uuid, entry, onSaved }: { uuid: string; entry: JoinAddressEntry; onSaved: () => void }) => {
+const ManualStep = ({
+    uuid,
+    entry,
+    bedrock,
+    onSaved,
+}: {
+    uuid: string;
+    entry: JoinAddressEntry;
+    bedrock: boolean;
+    onSaved: () => void;
+}) => {
     const [value, setValue] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -86,6 +96,11 @@ const ManualStep = ({ uuid, entry, onSaved }: { uuid: string; entry: JoinAddress
                     </Button>
                 </div>
                 {error && <p className={'text-xs text-red-300 mt-1'}>{error}</p>}
+                {bedrock && entry.primary && entry.protocol === 'udp' && (
+                    <p className={'text-xs text-neutral-400 mt-1'}>
+                        Restart the server after saving: Bedrock sends this address to players when they join.
+                    </p>
+                )}
             </Can>
         </div>
     );
@@ -104,9 +119,16 @@ export default ({ className }: { className?: string }) => {
     }
 
     const healthy = relayHealthy(data.relayState);
-    const primary = data.addresses.find((a) => a.primary && a.status === 'active');
-    const headline = primary && primary.protocol === 'tcp' && data.dnsName ? data.dnsName : primary?.address;
-    const others = data.addresses.filter((a) => a.status === 'active' && a !== primary);
+    // Bedrock players join over TCP; the UDP port of the same allocation carries the game
+    // itself and its address is sent to them by the server, so it is not shown.
+    const gameplay = (a: JoinAddressEntry) => data.bedrock && a.primary && a.protocol === 'udp';
+    const primary = data.addresses.find((a) => a.primary && a.status === 'active' && !gameplay(a));
+    let headline = primary?.address;
+    if (primary && primary.protocol === 'tcp' && data.dnsName) {
+        // Bedrock does not look up SRV records, so its players need the port.
+        headline = data.bedrock ? `${data.dnsName}:${primary.address!.split(':').pop()}` : data.dnsName;
+    }
+    const others = data.addresses.filter((a) => a.status === 'active' && a !== primary && !gameplay(a));
     const manual = data.addresses.filter((a) => a.status === 'manual' && a.instructions);
     const errors = data.addresses.filter((a) => a.status === 'error' && a.error);
 
@@ -151,7 +173,7 @@ export default ({ className }: { className?: string }) => {
             )}
 
             {manual.map((a) => (
-                <ManualStep key={a.id} uuid={uuid} entry={a} onSaved={() => mutate()} />
+                <ManualStep key={a.id} uuid={uuid} entry={a} bedrock={data.bedrock} onSaved={() => mutate()} />
             ))}
 
             {errors.map((a) => (

@@ -32,9 +32,14 @@ class PlayitProvider implements RelayProvider
      */
     public static function instructions(RelayMapping $mapping, bool $bedrock = false): array
     {
-        $type = $mapping->protocol === RelayMapping::TCP
-            ? 'Minecraft Java (game)'
-            : ($bedrock ? 'Minecraft Bedrock (game)' : 'UDP (protocol)');
+        // Bedrock's TCP port is a plain HTTP handshake and its UDP port carries WebRTC, so
+        // both get playit's plain tunnels; its "Minecraft Bedrock" type is for the older
+        // RakNet protocol.
+        $type = match (true) {
+            $mapping->protocol === RelayMapping::UDP => 'UDP (protocol)',
+            $bedrock => 'TCP (protocol)',
+            default => 'Minecraft Java (game)',
+        };
 
         return [
             'tunnel_type' => $type,

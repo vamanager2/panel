@@ -76,8 +76,9 @@ class RelayReconciler
 
     /**
      * Protocols an allocation is published with: the server's primary allocation is the
-     * game port (TCP for Java, UDP for Bedrock); extra allocations are usually UDP
-     * (Geyser, Simple Voice Chat). allocations.relay_protocol overrides this.
+     * game port (TCP for Java; TCP and UDP for Bedrock, which takes players in over TCP and
+     * plays over UDP); extra allocations are usually UDP (Geyser, Simple Voice Chat).
+     * allocations.relay_protocol overrides this.
      *
      * @return string[]
      */
@@ -88,7 +89,7 @@ class RelayReconciler
             RelayMapping::TCP => [RelayMapping::TCP],
             RelayMapping::UDP => [RelayMapping::UDP],
             default => $allocation->server && $allocation->server->allocation_id === $allocation->id
-                ? [self::isBedrock($allocation->server) ? RelayMapping::UDP : RelayMapping::TCP]
+                ? (self::isBedrock($allocation->server) ? [RelayMapping::TCP, RelayMapping::UDP] : [RelayMapping::TCP])
                 : [RelayMapping::UDP],
         };
     }

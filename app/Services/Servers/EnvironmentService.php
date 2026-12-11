@@ -4,10 +4,15 @@ namespace Pterodactyl\Services\Servers;
 
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\EggVariable;
+use Pterodactyl\Services\Relay\RelayEnvironment;
 
 class EnvironmentService
 {
     private array $additional = [];
+
+    public function __construct(private RelayEnvironment $relay)
+    {
+    }
 
     /**
      * Dynamically configure additional environment variables to be assigned
@@ -41,6 +46,10 @@ class EnvironmentService
         // priority over built-in values.
         foreach ($this->getEnvironmentMappings() as $key => $object) {
             $variables->put($key, object_get($server, $object));
+        }
+
+        foreach ($this->relay->handle($server) as $key => $value) {
+            $variables->put($key, $value);
         }
 
         // Process variables set in the configuration file.

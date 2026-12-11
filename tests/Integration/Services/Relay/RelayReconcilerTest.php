@@ -244,8 +244,10 @@ class RelayReconcilerTest extends IntegrationTestCase
         $this->assertSame(['tcp'], RelayReconciler::protocols($primary));
         $this->assertSame(['udp'], RelayReconciler::protocols($extra));
 
+        // Bedrock takes players in over TCP and plays over UDP.
         $egg->name = 'Bedrock Dedicated Server';
-        $this->assertSame(['udp'], RelayReconciler::protocols($primary));
+        $this->assertSame(['tcp', 'udp'], RelayReconciler::protocols($primary));
+        $this->assertSame(['udp'], RelayReconciler::protocols($extra));
 
         $primary->relay_protocol = 'both';
         $this->assertSame(['tcp', 'udp'], RelayReconciler::protocols($primary));
