@@ -3,6 +3,23 @@ This file is a running track of new features and fixes to each version of the pa
 
 This project follows [Semantic Versioning](http://semver.org) guidelines.
 
+## v2.1.0
+Upgrading runs a migration and updates the seeded eggs (`php artisan migrate --seed --force`; the Docker image does
+this when it starts). Deploy the matching `vamanager2-gateway` too: server transfers to tunnel nodes need it.
+
+### Added
+* Native Windows nodes (node v2.1.0): servers run without WSL or Docker. Eggs name the built-in installer such a node
+  runs instead of the install script; servers on a Windows node can only use eggs that have one.
+* Quick create: on the Nodes page, pick a server type, a version and the memory, and the server gets its egg, a Java
+  image, a free port with a public address, and starts once installed.
+* Purpur, Fabric, NeoForge, Velocity and Bedrock eggs in the Minecraft nest.
+* Bedrock servers can be joined through a relay again: the Panel tells the server its public address and port, which
+  Bedrock 1.26.50 and later need, and the relay forwards both TCP and UDP for it.
+
+### Changed
+* New Bedrock servers start with the allow-list off, so players can join before anyone is added to it.
+* The SFTP details box is hidden for servers on tunnel nodes, which have no SFTP.
+
 ## v2.0.0
 First release of VAManager 2.0, based on Pterodactyl Panel 1.x.
 
