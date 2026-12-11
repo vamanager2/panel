@@ -31,6 +31,8 @@ Route::prefix('/nodes')->group(function () {
     Route::get('/', [Client\NodeController::class, 'index']);
     Route::post('/', [Client\NodeController::class, 'store'])->middleware('throttle:10,1');
     Route::delete('/{uuid}', [Client\NodeController::class, 'delete'])->where('uuid', '[0-9a-f-]{36}');
+    Route::get('/{uuid}/quick-create', [Client\NodeQuickCreateController::class, 'show'])->where('uuid', '[0-9a-f-]{36}');
+    Route::post('/{uuid}/servers', [Client\NodeQuickCreateController::class, 'store'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:10,1');
     Route::get('/{uuid}/relay', [Client\NodeRelayController::class, 'show'])->where('uuid', '[0-9a-f-]{36}');
     Route::put('/{uuid}/relay', [Client\NodeRelayController::class, 'update'])->where('uuid', '[0-9a-f-]{36}');
     Route::post('/{uuid}/relay/playit/link', [Client\NodeRelayController::class, 'linkPlayit'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:10,1');

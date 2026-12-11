@@ -20,6 +20,20 @@ import { pairNode, PairedNode, revokeNode, useNodes } from '@/api/nodes';
 import { bytesToString, mbToBytes } from '@/lib/formatters';
 import { providerName } from '@/api/relay';
 import NodeRelayPanel from '@/components/dashboard/nodes/NodeRelayPanel';
+import QuickCreateDialog from '@/components/dashboard/nodes/QuickCreateDialog';
+
+const osName = (os: string | null): string | null => {
+    switch (os) {
+        case 'windows':
+            return 'Windows';
+        case 'windows-wsl2':
+            return 'Windows (WSL2)';
+        case 'linux':
+            return 'Linux';
+        default:
+            return null;
+    }
+};
 
 const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
 
@@ -92,7 +106,7 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
                                 <a href={'/download/node-windows'} css={tw`text-primary-300 underline`}>
                                     download the installer
                                 </a>
-                                .
+                                . It runs servers natively, without WSL or Docker, and works on Windows Home.
                             </div>
                         </li>
                         <li>
@@ -125,6 +139,7 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
 const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: () => void; onChanged: () => void }) => {
     const [confirm, setConfirm] = useState(false);
     const [relayOpen, setRelayOpen] = useState(false);
+    const [createOpen, setCreateOpen] = useState(false);
     const light = node.status === 'online' || node.status === 'direct' ? 'running' : 'offline';
 
     return (
@@ -150,7 +165,7 @@ const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: ()
                     <p css={tw`text-xs text-neutral-400 mt-1`}>
                         {[
                             node.hostname,
-                            node.os === 'windows-wsl2' ? 'Windows (WSL2)' : node.os ? 'Linux' : null,
+                            osName(node.os),
                             node.version && `v${node.version}`,
                             `${bytesToString(mbToBytes(node.memory))} RAM`,
                             `${node.servers} ${node.servers === 1 ? 'server' : 'servers'}`,
@@ -160,6 +175,11 @@ const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: ()
                             .join(' · ')}
                     </p>
                 </div>
+                {(node.status === 'online' || node.status === 'direct') && (
+                    <Button size={'xsmall'} onClick={() => setCreateOpen(true)}>
+                        Create server
+                    </Button>
+                )}
                 {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
                     <>
                         <Button size={'xsmall'} color={'grey'} isSecondary onClick={() => setRelayOpen((o) => !o)}>
@@ -172,6 +192,7 @@ const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: ()
                 )}
             </div>
             {relayOpen && <NodeRelayPanel uuid={node.uuid} onChanged={onChanged} />}
+            <QuickCreateDialog node={node} open={createOpen} onClose={() => setCreateOpen(false)} />
         </GreyRowBox>
     );
 };

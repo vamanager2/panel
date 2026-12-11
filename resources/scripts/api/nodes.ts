@@ -75,3 +75,36 @@ export const pairNode = async (code: string, name: string): Promise<PairedNode> 
 export const revokeNode = async (uuid: string): Promise<void> => {
     await http.delete(`/api/client/nodes/${uuid}`);
 };
+
+export interface QuickCreateType {
+    key: string;
+    name: string;
+    description: string;
+    edition: 'java' | 'bedrock' | 'proxy';
+    versions: string[];
+}
+
+export interface QuickCreateOptions {
+    types: QuickCreateType[];
+    memory: { min: number; max: number; default: number };
+    disk: number;
+}
+
+export const getQuickCreate = async (uuid: string): Promise<QuickCreateOptions> => {
+    const { data } = await http.get(`/api/client/nodes/${uuid}/quick-create`);
+
+    return data;
+};
+
+export interface QuickCreateRequest {
+    type: string;
+    version: string;
+    memory: number;
+    name: string;
+}
+
+export const quickCreateServer = async (uuid: string, request: QuickCreateRequest): Promise<string> => {
+    const { data } = await http.post(`/api/client/nodes/${uuid}/servers`, request);
+
+    return data.identifier;
+};

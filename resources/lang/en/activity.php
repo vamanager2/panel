@@ -45,6 +45,13 @@ return [
             'revoke' => 'Revoked an invite',
             'use' => 'Joined through a :type invite',
         ],
+        'node' => [
+            'pair' => 'Paired the node :name',
+            'revoke' => 'Removed the node :name',
+        ],
+        'server' => [
+            'quick-create' => 'Created a :type server with Quick create',
+        ],
     ],
     'server' => [
         'reinstall' => 'Reinstalled server',
