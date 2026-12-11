@@ -39,6 +39,7 @@ export interface Server {
     sftpDetails: {
         ip: string;
         port: number;
+        enabled: boolean;
     };
     invocation: string;
     dockerImage: string;
@@ -78,6 +79,7 @@ export const rawDataToServerObject = ({ attributes: data }: FractalResponseData)
     sftpDetails: {
         ip: data.sftp_details.ip,
         port: data.sftp_details.port,
+        enabled: data.sftp_details.enabled ?? true,
     },
     description: data.description ? (data.description.length > 0 ? data.description : null) : null,
     limits: { ...data.limits },
