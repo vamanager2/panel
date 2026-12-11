@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string|null $script_install
  * @property string $script_entry
  * @property string $script_container
+ * @property string|null $native_installer
  * @property int|null $copy_script_from
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
@@ -66,6 +67,13 @@ class Egg extends Model implements Identifiable
      * Defines the current egg export version.
      */
     public const EXPORT_VERSION = 'PTDL_v2';
+
+    /**
+     * The installers a native (Windows) node has, which it runs instead of the
+     * egg's install script. Keep in line with the node's installers package and
+     * the native_installer validation rule below.
+     */
+    public const NATIVE_INSTALLERS = ['none', 'vanilla', 'paper', 'purpur', 'velocity', 'fabric', 'forge', 'neoforge', 'bedrock'];
 
     /**
      * Different features that can be enabled on any given egg. These are used internally
@@ -104,6 +112,7 @@ class Egg extends Model implements Identifiable
         'script_install',
         'script_entry',
         'script_container',
+        'native_installer',
         'copy_script_from',
     ];
 
@@ -138,6 +147,7 @@ class Egg extends Model implements Identifiable
         'config_startup' => 'required_without:config_from|nullable|json',
         'config_logs' => 'required_without:config_from|nullable|json',
         'config_files' => 'required_without:config_from|nullable|json',
+        'native_installer' => 'sometimes|nullable|string|in:none,vanilla,paper,purpur,velocity,fabric,forge,neoforge,bedrock',
         'update_url' => 'sometimes|nullable|string',
         'force_outgoing_ip' => 'sometimes|boolean',
     ];

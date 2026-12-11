@@ -2,6 +2,8 @@
 
 namespace Pterodactyl\Http\Requests\Admin\Egg;
 
+use Pterodactyl\Models\Egg;
+use Illuminate\Validation\Rule;
 use Pterodactyl\Http\Requests\Admin\AdminFormRequest;
 
 class EggFormRequest extends AdminFormRequest
@@ -21,6 +23,7 @@ class EggFormRequest extends AdminFormRequest
             'config_startup' => 'required_without:config_from|nullable|json',
             'config_logs' => 'required_without:config_from|nullable|json',
             'config_files' => 'required_without:config_from|nullable|json',
+            'native_installer' => ['nullable', 'string', Rule::in(Egg::NATIVE_INSTALLERS)],
         ];
 
         if ($this->method() === 'POST') {
@@ -44,6 +47,7 @@ class EggFormRequest extends AdminFormRequest
         return array_merge($data, [
             'force_outgoing_ip' => array_get($data, 'force_outgoing_ip', false),
             'features' => array_get($data, 'features', []),
+            'native_installer' => array_get($data, 'native_installer') ?: null,
         ]);
     }
 }

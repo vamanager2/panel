@@ -155,6 +155,22 @@
                                 <p class="text-muted small">If you would like to default to settings from another Egg select it from the menu above.</p>
                             </div>
                             <div class="form-group">
+                                <label for="pNativeInstaller" class="form-label">Windows Node Installer</label>
+                                <select name="native_installer" id="pNativeInstaller" class="form-control">
+                                    <option value="">None (this egg cannot run on Windows nodes)</option>
+                                    <option value="vanilla" {{ $egg->native_installer === 'vanilla' ? 'selected' : '' }}>Minecraft (Vanilla)</option>
+                                    <option value="paper" {{ $egg->native_installer === 'paper' ? 'selected' : '' }}>Paper</option>
+                                    <option value="purpur" {{ $egg->native_installer === 'purpur' ? 'selected' : '' }}>Purpur</option>
+                                    <option value="fabric" {{ $egg->native_installer === 'fabric' ? 'selected' : '' }}>Fabric</option>
+                                    <option value="forge" {{ $egg->native_installer === 'forge' ? 'selected' : '' }}>Forge</option>
+                                    <option value="neoforge" {{ $egg->native_installer === 'neoforge' ? 'selected' : '' }}>NeoForge</option>
+                                    <option value="velocity" {{ $egg->native_installer === 'velocity' ? 'selected' : '' }}>Velocity</option>
+                                    <option value="bedrock" {{ $egg->native_installer === 'bedrock' ? 'selected' : '' }}>Bedrock Dedicated Server</option>
+                                    <option value="none" {{ $egg->native_installer === 'none' ? 'selected' : '' }}>Nothing to install (files are uploaded)</option>
+                                </select>
+                                <p class="text-muted small">Windows nodes run servers without Docker, so they cannot run the install script. They install with this built-in installer instead, using the egg's variables (for example <code>MINECRAFT_VERSION</code> and <code>SERVER_JARFILE</code>).</p>
+                            </div>
+                            <div class="form-group">
                                 <label for="pConfigStop" class="form-label">Stop Command</label>
                                 <input type="text" id="pConfigStop" name="config_stop" class="form-control" value="{{ $egg->config_stop }}" />
                                 <p class="text-muted small">The command that should be sent to server processes to stop them gracefully. If you need to send a <code>SIGINT</code> you should enter <code>^C</code> here.</p>

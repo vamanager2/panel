@@ -87,6 +87,7 @@ class ServerConfigurationStructureService
             'egg' => [
                 'id' => $server->egg->uuid,
                 'file_denylist' => $server->egg->inherit_file_denylist,
+                'native_installer' => $server->egg->native_installer,
             ],
         ];
     }

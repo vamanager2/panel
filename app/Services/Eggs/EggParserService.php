@@ -36,6 +36,15 @@ class EggParserService
      */
     public function fillFromParsed(Egg $model, array $parsed): Egg
     {
+        // Upstream eggs have no native installer: keep the one set here when such an
+        // egg is imported over an existing one.
+        if (Arr::has($parsed, 'native_installer')) {
+            $installer = Arr::get($parsed, 'native_installer');
+            $model->forceFill([
+                'native_installer' => in_array($installer, Egg::NATIVE_INSTALLERS, true) ? $installer : null,
+            ]);
+        }
+
         return $model->forceFill([
             'name' => Arr::get($parsed, 'name'),
             'description' => Arr::get($parsed, 'description'),
