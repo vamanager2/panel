@@ -84,6 +84,15 @@ class Node extends Model implements Identifiable
     public const RELAY_PROVIDERS = [self::RELAY_PLAYIT, self::RELAY_PANGOLIN, self::RELAY_DIRECT];
 
     /**
+     * The operating system a paired node reports. A native Windows node runs servers
+     * as Windows processes, without Docker, so only eggs with a native installer work.
+     */
+    public const OS_LINUX = 'linux';
+    public const OS_WINDOWS_WSL2 = 'windows-wsl2';
+    public const OS_WINDOWS = 'windows';
+    public const OPERATING_SYSTEMS = [self::OS_LINUX, self::OS_WINDOWS_WSL2, self::OS_WINDOWS];
+
+    /**
      * The table associated with the model.
      */
     protected $table = 'nodes';
@@ -369,5 +378,21 @@ class Node extends Model implements Identifiable
 
         // @phpstan-ignore-next-line property.notFound, property.notFound
         return ($this->sum_memory + $memory) <= $memoryLimit && ($this->sum_disk + $disk) <= $diskLimit;
+    }
+
+    /**
+     * Whether servers on this node run natively on Windows, without Docker.
+     */
+    public function isNativeWindows(): bool
+    {
+        return $this->os === self::OS_WINDOWS;
+    }
+
+    /**
+     * Whether an egg can be installed and run on this node.
+     */
+    public function supportsEgg(Egg $egg): bool
+    {
+        return !$this->isNativeWindows() || !empty($egg->native_installer);
     }
 }

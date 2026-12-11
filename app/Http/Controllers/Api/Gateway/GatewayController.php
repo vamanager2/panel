@@ -39,11 +39,16 @@ class GatewayController extends Controller
             'type' => 'required|in:connected,disconnected',
             'node.uuid' => 'required|string|size:36',
             'node.version' => 'nullable|string|max:32',
+            'node.os' => 'nullable|string|max:16',
         ]);
 
         $update = ['connected' => $data['type'] === 'connected', 'last_seen_at' => now()];
         if ($data['type'] === 'connected' && !empty($data['node']['version'])) {
             $update['node_version'] = $data['node']['version'];
+        }
+        // A node upgraded from WSL to the native Windows node reports its new OS here.
+        if ($data['type'] === 'connected' && in_array($data['node']['os'] ?? null, Node::OPERATING_SYSTEMS, true)) {
+            $update['os'] = $data['node']['os'];
         }
         Node::query()->where('uuid', $data['node']['uuid'])->where('connection_mode', Node::MODE_TUNNEL)->update($update);
 

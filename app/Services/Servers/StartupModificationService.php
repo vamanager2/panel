@@ -8,6 +8,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ServerVariable;
 use Illuminate\Database\ConnectionInterface;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Traits\Services\HasUserLevels;
 
 class StartupModificationService
@@ -72,6 +73,9 @@ class StartupModificationService
         if (is_digit($eggId) && $server->egg_id !== (int) $eggId) {
             /** @var Egg $egg */
             $egg = Egg::query()->findOrFail($data['egg_id']);
+            if (!$server->node->supportsEgg($egg)) {
+                throw new DisplayException(sprintf('The "%s" egg cannot run on this server\'s node: it is a Windows node, and the egg has no Windows installer.', $egg->name));
+            }
 
             $server = $server->forceFill([
                 'egg_id' => $egg->id,

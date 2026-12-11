@@ -199,7 +199,7 @@ class NodePairingService
     {
         return [
             'hostname' => substr((string) ($system['hostname'] ?? ''), 0, 191),
-            'os' => in_array($system['os'] ?? null, ['linux', 'windows-wsl2'], true) ? $system['os'] : 'linux',
+            'os' => in_array($system['os'] ?? null, Node::OPERATING_SYSTEMS, true) ? $system['os'] : Node::OS_LINUX,
             'arch' => substr((string) ($system['arch'] ?? ''), 0, 16),
             'version' => substr((string) ($system['version'] ?? ''), 0, 32),
             'edition' => in_array($system['edition'] ?? null, ['cloud', 'selfhosted'], true) ? $system['edition'] : null,

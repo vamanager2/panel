@@ -5,12 +5,14 @@ namespace Pterodactyl\Services\Servers;
 use Ramsey\Uuid\Uuid;
 use Illuminate\Support\Arr;
 use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Webmozart\Assert\Assert;
 use Pterodactyl\Models\Server;
 use Illuminate\Support\Collection;
 use Pterodactyl\Models\Allocation;
 use Illuminate\Database\ConnectionInterface;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Models\Objects\DeploymentObject;
 use Pterodactyl\Repositories\Eloquent\ServerRepository;
 use Pterodactyl\Repositories\Wings\DaemonServerRepository;
@@ -43,7 +45,7 @@ class ServerCreationService
      * no node_id the node_is will be picked from the allocation.
      *
      * @throws \Throwable
-     * @throws \Pterodactyl\Exceptions\DisplayException
+     * @throws DisplayException
      * @throws \Illuminate\Validation\ValidationException
      * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
      * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException
@@ -72,6 +74,8 @@ class ServerCreationService
 
             $data['nest_id'] = Egg::query()->findOrFail($data['egg_id'])->nest_id;
         }
+
+        $this->assertNodeSupportsEgg((int) $data['node_id'], (int) $data['egg_id']);
 
         $eggVariableData = $this->validatorService
             ->setUserLevel(User::USER_LEVEL_ADMIN)
@@ -109,7 +113,7 @@ class ServerCreationService
     /**
      * Gets an allocation to use for automatic deployment.
      *
-     * @throws \Pterodactyl\Exceptions\DisplayException
+     * @throws DisplayException
      * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException
      * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException
      */
@@ -212,5 +216,20 @@ class ServerCreationService
         }
 
         return $uuid;
+    }
+
+    /**
+     * A native Windows node has no Docker to run an egg's install script in, so it
+     * only takes eggs it has a built-in installer for.
+     *
+     * @throws DisplayException
+     */
+    protected function assertNodeSupportsEgg(int $nodeId, int $eggId): void
+    {
+        $node = Node::query()->findOrFail($nodeId);
+        $egg = Egg::query()->findOrFail($eggId);
+        if (!$node->supportsEgg($egg)) {
+            throw new DisplayException(sprintf('The "%s" egg cannot run on %s: it is a Windows node, and the egg has no Windows installer. Choose a Minecraft egg made for Windows nodes.', $egg->name, $node->name));
+        }
     }
 }

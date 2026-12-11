@@ -267,6 +267,14 @@ class NodePairingTest extends IntegrationTestCase
         $this->assertTrue($a->refresh()->connected);
         $this->assertSame('2.0.1', $a->node_version);
 
+        // A node upgraded from WSL reports that it now runs natively on Windows.
+        $this->postJson('/api/internal/gateway/events', ['type' => 'connected', 'node' => ['uuid' => $a->uuid, 'version' => '2.1.0', 'os' => 'windows']], $headers)
+            ->assertNoContent();
+        $this->assertSame('windows', $a->refresh()->os);
+        $this->postJson('/api/internal/gateway/events', ['type' => 'connected', 'node' => ['uuid' => $a->uuid, 'os' => 'plan9']], $headers)
+            ->assertNoContent();
+        $this->assertSame('windows', $a->refresh()->os);
+
         $this->postJson('/api/internal/gateway/heartbeat', ['nodes' => [['uuid' => $a->uuid]]], $headers)->assertNoContent();
         $this->assertTrue($a->refresh()->connected);
         $this->assertFalse($b->refresh()->connected);
