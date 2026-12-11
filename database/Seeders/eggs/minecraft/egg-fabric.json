@@ -1,0 +1,82 @@
+{
+    "_comment": "VAManager 2.0 egg. Upstream Pterodactyl panels can import it; they ignore native_installer.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T00:00:00+00:00",
+    "name": "Fabric",
+    "author": "eggs@shiftytech.dev",
+    "description": "A lightweight mod loader for Minecraft, for Fabric mods.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25",
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+        "Java 16": "ghcr.io/pterodactyl/yolks:java_16",
+        "Java 11": "ghcr.io/pterodactyl/yolks:java_11",
+        "Java 8": "ghcr.io/pterodactyl/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"query.port\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \")! For help, type \"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\r\n# Fabric Installation Script\r\n#\r\n# Server Files: /mnt/server\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nMETA=https://meta.fabricmc.net/v2/versions\r\nstable() {\r\n  curl -fsSL \"${META}/$1\" | jq -r '[.[] | select(.stable)][0].version'\r\n}\r\nif [ -z \"${MC_VERSION}\" ] || [ \"${MC_VERSION}\" = \"latest\" ]; then\r\n  MC_VERSION=$(stable game)\r\nfi\r\nif [ -z \"${FABRIC_LOADER}\" ] || [ \"${FABRIC_LOADER}\" = \"latest\" ]; then\r\n  FABRIC_LOADER=$(stable loader)\r\nfi\r\nif [ -z \"${FABRIC_INSTALLER}\" ] || [ \"${FABRIC_INSTALLER}\" = \"latest\" ]; then\r\n  FABRIC_INSTALLER=$(stable installer)\r\nfi\r\n\r\necho \"Installing Fabric loader ${FABRIC_LOADER} for Minecraft ${MC_VERSION}\"\r\ncurl -fsSL -o \"${SERVER_JARFILE}\" \"${META}/loader/${MC_VERSION}/${FABRIC_LOADER}/${FABRIC_INSTALLER}/server/jar\" || { echo \"Fabric has no server for Minecraft ${MC_VERSION} with loader ${FABRIC_LOADER}.\"; exit 1; }\r\necho \"Installation finished\"",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "native_installer": "fabric",
+    "variables": [
+        {
+            "name": "Minecraft Version",
+            "description": "The Minecraft version, or latest for the newest stable one.",
+            "env_variable": "MC_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Fabric Loader Version",
+            "description": "The Fabric loader version, or latest.",
+            "env_variable": "FABRIC_LOADER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Fabric Installer Version",
+            "description": "The Fabric installer version, or latest.",
+            "env_variable": "FABRIC_INSTALLER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "The name of the server jar file to run the server with.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        }
+    ]
+}

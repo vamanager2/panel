@@ -36,6 +36,7 @@
             "entrypoint": "bash"
         }
     },
+    "native_installer": "forge",
     "variables": [
         {
             "name": "Server Jar File",

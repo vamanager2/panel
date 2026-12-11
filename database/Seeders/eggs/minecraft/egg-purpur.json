@@ -1,0 +1,72 @@
+{
+    "_comment": "VAManager 2.0 egg. Upstream Pterodactyl panels can import it; they ignore native_installer.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T00:00:00+00:00",
+    "name": "Purpur",
+    "author": "eggs@shiftytech.dev",
+    "description": "A drop-in replacement for Paper with more features and settings for gameplay.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25",
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+        "Java 16": "ghcr.io/pterodactyl/yolks:java_16",
+        "Java 11": "ghcr.io/pterodactyl/yolks:java_11",
+        "Java 8": "ghcr.io/pterodactyl/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"query.port\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \")! For help, type \"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\r\n# Purpur Installation Script\r\n#\r\n# Server Files: /mnt/server\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nAPI=https://api.purpurmc.org/v2/purpur\r\nif [ -z \"${MINECRAFT_VERSION}\" ] || [ \"${MINECRAFT_VERSION}\" = \"latest\" ]; then\r\n  MINECRAFT_VERSION=$(curl -fsSL \"${API}\" | jq -r '.metadata.current')\r\nfi\r\nif [ -z \"${BUILD_NUMBER}\" ]; then\r\n  BUILD_NUMBER=latest\r\nfi\r\n\r\nINFO=$(curl -fsSL \"${API}/${MINECRAFT_VERSION}/${BUILD_NUMBER}\") || { echo \"Purpur has no build ${BUILD_NUMBER} for Minecraft ${MINECRAFT_VERSION}.\"; exit 1; }\r\nBUILD=$(echo \"${INFO}\" | jq -r '.build')\r\nMD5=$(echo \"${INFO}\" | jq -r '.md5')\r\n\r\necho \"Downloading Purpur ${MINECRAFT_VERSION} build ${BUILD}\"\r\ncurl -fsSL -o \"${SERVER_JARFILE}.download\" \"${API}/${MINECRAFT_VERSION}/${BUILD}/download\" || exit 1\r\nif ! echo \"${MD5}  ${SERVER_JARFILE}.download\" | md5sum -c -; then\r\n  rm -f \"${SERVER_JARFILE}.download\"\r\n  echo \"The download is damaged (checksum mismatch).\"\r\n  exit 1\r\nfi\r\nmv \"${SERVER_JARFILE}.download\" \"${SERVER_JARFILE}\"\r\necho \"Installation finished\"",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "native_installer": "purpur",
+    "variables": [
+        {
+            "name": "Minecraft Version",
+            "description": "The Minecraft version, or latest.",
+            "env_variable": "MINECRAFT_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Number",
+            "description": "The Purpur build, or latest.",
+            "env_variable": "BUILD_NUMBER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "The name of the server jar file to run the server with.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        }
+    ]
+}

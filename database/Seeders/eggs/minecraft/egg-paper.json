@@ -36,6 +36,7 @@
             "entrypoint": "ash"
         }
     },
+    "native_installer": "paper",
     "variables": [
         {
             "name": "Minecraft Version",

@@ -1,0 +1,62 @@
+{
+    "_comment": "VAManager 2.0 egg. Upstream Pterodactyl panels can import it; they ignore native_installer.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T00:00:00+00:00",
+    "name": "NeoForge",
+    "author": "eggs@shiftytech.dev",
+    "description": "A community-driven Minecraft mod loader, for NeoForge mods.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25",
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+        "Java 16": "ghcr.io/pterodactyl/yolks:java_16",
+        "Java 11": "ghcr.io/pterodactyl/yolks:java_11",
+        "Java 8": "ghcr.io/pterodactyl/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true @unix_args.txt",
+    "config": {
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"query.port\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \")! For help, type \"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\r\n# NeoForge Installation Script\r\n#\r\n# Server Files: /mnt/server\r\napt update\r\napt install -y curl\r\n\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nMAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge\r\nif [[ -z \"${NEOFORGE_VERSION}\" || \"${NEOFORGE_VERSION}\" == \"latest\" ]]; then\r\n  VERSIONS=$(curl -fsSL \"${MAVEN}/maven-metadata.xml\" | grep -oP '(?<=<version>)[^<]+')\r\n  if [[ -n \"${MC_VERSION}\" && \"${MC_VERSION}\" != \"latest\" ]]; then\r\n    # Minecraft 1.21.1 is NeoForge 21.1.x; 26.1 is 26.1.0.x.\r\n    IFS=. read -r A B C <<< \"${MC_VERSION}\"\r\n    if [[ \"${A}\" == \"1\" ]]; then PREFIX=\"${B}.${C:-0}.\"; else PREFIX=\"${A}.${B}.${C:-0}.\"; fi\r\n    VERSIONS=$(echo \"${VERSIONS}\" | awk -v p=\"${PREFIX}\" 'index($0, p) == 1')\r\n  fi\r\n  NEOFORGE_VERSION=$(echo \"${VERSIONS}\" | grep -v -- '-' | sort -V | tail -1)\r\n  if [[ -z \"${NEOFORGE_VERSION}\" ]]; then\r\n    NEOFORGE_VERSION=$(echo \"${VERSIONS}\" | sort -V | tail -1)\r\n  fi\r\nfi\r\nif [[ -z \"${NEOFORGE_VERSION}\" ]]; then\r\n  echo \"NeoForge has no build for Minecraft ${MC_VERSION}.\"\r\n  exit 1\r\nfi\r\n\r\nURL=\"${MAVEN}/${NEOFORGE_VERSION}/neoforge-${NEOFORGE_VERSION}-installer.jar\"\r\necho \"Installing NeoForge ${NEOFORGE_VERSION}\"\r\ncurl -fsSL -o installer.jar \"${URL}\" || exit 2\r\nSHA=$(curl -fsSL \"${URL}.sha1\")\r\nif ! echo \"${SHA}  installer.jar\" | sha1sum -c -; then\r\n  rm -f installer.jar\r\n  echo \"The installer download is damaged (checksum mismatch).\"\r\n  exit 3\r\nfi\r\n\r\n# Remove the old version's arguments, to allow upgrading and downgrading.\r\nrm -rf libraries/net/neoforged/neoforge unix_args.txt\r\njava -jar installer.jar --installServer || { echo \"The NeoForge installer failed. If the server has unlimited memory (0), set a memory limit or raise the installer limits in the node configuration.\"; exit 4; }\r\nln -sf \"libraries/net/neoforged/neoforge/${NEOFORGE_VERSION}/unix_args.txt\" unix_args.txt\r\nrm -f installer.jar installer.jar.log run.sh run.bat\r\necho \"Installation finished\"",
+            "container": "eclipse-temurin:25-jdk",
+            "entrypoint": "bash"
+        }
+    },
+    "native_installer": "neoforge",
+    "variables": [
+        {
+            "name": "Minecraft Version",
+            "description": "The Minecraft version, or latest. NeoForge supports Minecraft 1.20.2 and later.",
+            "env_variable": "MC_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "NeoForge Version",
+            "description": "The NeoForge version (such as 21.1.77), or latest for the newest one for the Minecraft version.",
+            "env_variable": "NEOFORGE_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        }
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "_comment": "VAManager 2.0 egg. Upstream Pterodactyl panels can import it; they ignore native_installer.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T00:00:00+00:00",
+    "name": "Velocity",
+    "author": "eggs@shiftytech.dev",
+    "description": "A modern, high performance Minecraft proxy, to join several servers into one network.",
+    "features": [
+        "java_version"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25",
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+        "Java 16": "ghcr.io/pterodactyl/yolks:java_16",
+        "Java 11": "ghcr.io/pterodactyl/yolks:java_11",
+        "Java 8": "ghcr.io/pterodactyl/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -jar {{SERVER_JARFILE}} --port {{SERVER_PORT}}",
+    "config": {
+        "files": "{\n    \"velocity.toml\": {\n        \"parser\": \"file\",\n        \"find\": {\n            \"bind = \": \"bind = \\\"0.0.0.0:{{server.build.default.port}}\\\"\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \"Done (\"\n}",
+        "logs": "{}",
+        "stop": "end"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\r\n# Velocity Installation Script\r\n#\r\n# Server Files: /mnt/server\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nAPI=https://fill.papermc.io/v3/projects/velocity\r\nUA=\"VAManager2-Node/2.0\"\r\nif [ -z \"${VELOCITY_VERSION}\" ] || [ \"${VELOCITY_VERSION}\" = \"latest\" ]; then\r\n  VELOCITY_VERSION=$(curl -fsSL -A \"${UA}\" \"${API}\" | jq -r '[.versions[][] | select(test(\"^[0-9]+(\\\\.[0-9]+)*$\"))] | sort_by(split(\".\") | map(tonumber)) | last')\r\nfi\r\nif [ -z \"${BUILD_NUMBER}\" ]; then\r\n  BUILD_NUMBER=latest\r\nfi\r\n\r\nINFO=$(curl -fsSL -A \"${UA}\" \"${API}/versions/${VELOCITY_VERSION}/builds/${BUILD_NUMBER}\") || { echo \"Velocity has no build ${BUILD_NUMBER} for version ${VELOCITY_VERSION}.\"; exit 1; }\r\nURL=$(echo \"${INFO}\" | jq -r '.downloads[\"server:default\"].url')\r\nSHA=$(echo \"${INFO}\" | jq -r '.downloads[\"server:default\"].checksums.sha256')\r\n\r\necho \"Downloading Velocity ${VELOCITY_VERSION} build $(echo \"${INFO}\" | jq -r '.id')\"\r\ncurl -fsSL -A \"${UA}\" -o \"${SERVER_JARFILE}.download\" \"${URL}\" || exit 1\r\nif ! echo \"${SHA}  ${SERVER_JARFILE}.download\" | sha256sum -c -; then\r\n  rm -f \"${SERVER_JARFILE}.download\"\r\n  echo \"The download is damaged (checksum mismatch).\"\r\n  exit 1\r\nfi\r\nmv \"${SERVER_JARFILE}.download\" \"${SERVER_JARFILE}\"\r\necho \"Installation finished\"",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "native_installer": "velocity",
+    "variables": [
+        {
+            "name": "Velocity Version",
+            "description": "The Velocity version, or latest.",
+            "env_variable": "VELOCITY_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Number",
+            "description": "The Velocity build, or latest.",
+            "env_variable": "BUILD_NUMBER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "The name of the server jar file to run the server with.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "velocity.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        }
+    ]
+}

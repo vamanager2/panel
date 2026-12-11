@@ -1,0 +1,43 @@
+{
+    "_comment": "VAManager 2.0 egg. Upstream Pterodactyl panels can import it; they ignore native_installer.",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T00:00:00+00:00",
+    "name": "Bedrock Dedicated Server",
+    "author": "eggs@shiftytech.dev",
+    "description": "The official Minecraft Bedrock Edition server, for players on consoles, phones and Windows.",
+    "features": [],
+    "docker_images": {
+        "Debian": "ghcr.io/pterodactyl/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "./bedrock_server",
+    "config": {
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-portv6\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \"Server started.\"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\r\n# Bedrock Dedicated Server Installation Script\r\n#\r\n# Server Files: /mnt/server\r\nmkdir -p /mnt/server\r\ncd /mnt/server || exit 1\r\n\r\nUA=\"VAManager2-Node/2.0\"\r\nif [ -z \"${BEDROCK_VERSION}\" ] || [ \"${BEDROCK_VERSION}\" = \"latest\" ]; then\r\n  URL=$(curl -fsSL -A \"${UA}\" https://net-secondary.web.minecraft-services.net/api/v1.0/download/links | jq -r '.result.links[] | select(.downloadType == \"serverBedrockLinux\") | .downloadUrl')\r\nelse\r\n  URL=\"https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${BEDROCK_VERSION}.zip\"\r\nfi\r\nif [ -z \"${URL}\" ]; then\r\n  echo \"Could not find the Bedrock server download.\"\r\n  exit 1\r\nfi\r\necho \"Downloading ${URL##*/}\"\r\ncurl -fsSL -A \"${UA}\" -o /tmp/bedrock.zip \"${URL}\" || { echo \"The Bedrock server could not be downloaded.\"; exit 1; }\r\n\r\n# An update keeps the settings, allowlist and permissions.\r\nmkdir -p /tmp/keep\r\nfor f in server.properties allowlist.json whitelist.json permissions.json; do\r\n  if [ -f \"${f}\" ]; then cp \"${f}\" /tmp/keep/; fi\r\ndone\r\nunzip -o -q /tmp/bedrock.zip || { echo \"The download is not a valid zip file.\"; exit 1; }\r\ncp /tmp/keep/* . 2>/dev/null\r\nrm -f /tmp/bedrock.zip\r\nchmod +x bedrock_server\r\necho \"Installation finished\"",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "native_installer": "bedrock",
+    "variables": [
+        {
+            "name": "Bedrock Version",
+            "description": "The Bedrock server version (such as 1.26.70.3), or latest.",
+            "env_variable": "BEDROCK_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32|regex:/^[0-9A-Za-z._+-]+$/",
+            "field_type": "text"
+        }
+    ]
+}
