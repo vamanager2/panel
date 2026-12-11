@@ -54,6 +54,8 @@ class ServerTransformer extends BaseClientTransformer
             'sftp_details' => [
                 'ip' => $server->node->fqdn,
                 'port' => $server->node->daemonSFTP,
+                // Tunnel nodes open no inbound ports, so their SFTP server is off.
+                'enabled' => !$server->node->isTunnel(),
             ],
             'description' => $server->description,
             'limits' => [
