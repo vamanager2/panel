@@ -63,6 +63,11 @@ removed when the server is deleted.
 ## Troubleshooting
 
 - `vamanager2-node status` and the node log show the relay agent's output.
-- "Relay agent not installed": the node installer puts `playit`, `playitd` and `pangolin`
-  next to the node. Paths can be set under `relay:` in the node's config.yml.
+- "Relay agent not installed": the node installer downloads `playit`, `playitd` and `pangolin`
+  from their official releases, checked against pinned sha256 digests.
+  - Linux puts them in `/usr/local/lib/vamanager2/bin`. Run `vamanager2-fetch-agents` to retry.
+  - Windows puts them in the install folder's `agents\`. The service retries every hour, or run
+    `vamanager2-node-svc.exe fetch-agents` as administrator.
+
+  Paths can be set under `relay:` in the node's config.yml.
 - Relay addresses are checked every five minutes (`php artisan p:relay:sync` runs it now).
