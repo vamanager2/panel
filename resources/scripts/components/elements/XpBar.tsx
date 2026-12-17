@@ -54,6 +54,14 @@ const XpBar = ({ value, max, label, valueText, segments = 20, className }: Props
 
     return (
         <div className={className}>
+            {valueText && (
+                <p className={'mb-1 flex items-baseline justify-between gap-2 text-xs leading-none'} aria-hidden>
+                    <span className={'font-pixel text-neutral-300 flex-none'}>{label}</span>
+                    <span className={'font-mono text-neutral-400 truncate min-w-0'} title={valueText}>
+                        {valueText}
+                    </span>
+                </p>
+            )}
             <div
                 role={'meter'}
                 aria-label={label}
@@ -68,12 +76,6 @@ const XpBar = ({ value, max, label, valueText, segments = 20, className }: Props
                     ))}
                 </Track>
             </div>
-            {valueText && (
-                <p className={'mt-1 text-xs font-mono text-neutral-400 whitespace-nowrap'}>
-                    <span className={'font-pixel text-neutral-300 mr-1'}>{label}</span>
-                    {valueText}
-                </p>
-            )}
         </div>
     );
 };

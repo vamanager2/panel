@@ -21,6 +21,7 @@ import { bytesToString, mbToBytes } from '@/lib/formatters';
 import { providerName } from '@/api/relay';
 import NodeRelayPanel from '@/components/dashboard/nodes/NodeRelayPanel';
 import QuickCreateDialog from '@/components/dashboard/nodes/QuickCreateDialog';
+import NodeUpdateDialog from '@/components/dashboard/nodes/NodeUpdateDialog';
 
 const osName = (os: string | null): string | null => {
     switch (os) {
@@ -136,15 +137,47 @@ const AddNodeForm = ({ onPaired }: { onPaired: (node: PairedNode) => void }) => 
     );
 };
 
-const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: () => void; onChanged: () => void }) => {
+// Whether release a is newer than version b (see NodeReleaseRepository::newer).
+const newer = (a: string, b: string | null): boolean => {
+    const parse = (v: string) => {
+        const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$/.exec(v);
+        return m ? { n: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] || '' } : null;
+    };
+    const x = parse(a);
+    const y = b ? parse(b) : null;
+    if (!x) return false;
+    if (!y) return true;
+    for (let i = 0; i < 3; i++) {
+        if (x.n[i] !== y.n[i]) return x.n[i] > y.n[i];
+    }
+    if (x.pre === y.pre) return false;
+    if (!x.pre || !y.pre) return !x.pre;
+    return x.pre > y.pre;
+};
+
+interface RowProps {
+    node: PairedNode;
+    release: string | null;
+    onRevoke: () => void;
+    onChanged: () => void;
+}
+
+const NodeRow = ({ node, release, onRevoke, onChanged }: RowProps) => {
     const [confirm, setConfirm] = useState(false);
+    const [updateOpen, setUpdateOpen] = useState(false);
+    const canUpdate =
+        release !== null &&
+        node.connectionMode === 'tunnel' &&
+        node.os === 'windows' &&
+        node.status === 'online' &&
+        newer(release, node.version);
     const [relayOpen, setRelayOpen] = useState(false);
     const [createOpen, setCreateOpen] = useState(false);
     const light = node.status === 'online' || node.status === 'direct' ? 'running' : 'offline';
 
     return (
         <GreyRowBox css={tw`block`}>
-            <div css={tw`flex items-center gap-4`}>
+            <div css={tw`flex flex-wrap items-center gap-x-4 gap-y-3`}>
                 <Dialog.Confirm
                     open={confirm}
                     title={'Remove node'}
@@ -159,7 +192,7 @@ const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: ()
                     stay in the Panel until an administrator deletes the node.
                 </Dialog.Confirm>
                 <StatusLight status={light} size={18} label={statusText(node)} />
-                <div css={tw`flex-1 min-w-0`}>
+                <div css={tw`flex-1 min-w-[12rem]`}>
                     <p css={tw`font-header text-base truncate`}>{node.name}</p>
                     <p css={tw`text-xs text-neutral-300 mt-1`}>{statusText(node)}</p>
                     <p css={tw`text-xs text-neutral-400 mt-1`}>
@@ -175,24 +208,40 @@ const NodeRow = ({ node, onRevoke, onChanged }: { node: PairedNode; onRevoke: ()
                             .join(' · ')}
                     </p>
                 </div>
-                {(node.status === 'online' || node.status === 'direct') && (
-                    <Button size={'xsmall'} onClick={() => setCreateOpen(true)}>
-                        Create server
-                    </Button>
-                )}
-                {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
-                    <>
-                        <Button size={'xsmall'} color={'grey'} isSecondary onClick={() => setRelayOpen((o) => !o)}>
-                            Public address: {providerName(node.relayProvider)}
+                <div css={tw`flex flex-wrap items-center justify-end gap-2 ml-auto`}>
+                    {(canUpdate || updateOpen) && release && (
+                        <Button size={'xsmall'} color={'green'} isSecondary onClick={() => setUpdateOpen(true)}>
+                            Update to {release}
                         </Button>
-                        <Button size={'xsmall'} color={'red'} isSecondary onClick={() => setConfirm(true)}>
-                            Remove
+                    )}
+                    {(node.status === 'online' || node.status === 'direct') && (
+                        <Button size={'xsmall'} onClick={() => setCreateOpen(true)}>
+                            Create server
                         </Button>
-                    </>
-                )}
+                    )}
+                    {node.connectionMode === 'tunnel' && node.status !== 'revoked' && (
+                        <>
+                            <Button size={'xsmall'} color={'grey'} isSecondary onClick={() => setRelayOpen((o) => !o)}>
+                                Public address: {providerName(node.relayProvider)}
+                            </Button>
+                            <Button size={'xsmall'} color={'red'} isSecondary onClick={() => setConfirm(true)}>
+                                Remove
+                            </Button>
+                        </>
+                    )}
+                </div>
             </div>
             {relayOpen && <NodeRelayPanel uuid={node.uuid} onChanged={onChanged} />}
             <QuickCreateDialog node={node} open={createOpen} onClose={() => setCreateOpen(false)} />
+            {release && (
+                <NodeUpdateDialog
+                    node={node}
+                    release={release}
+                    open={updateOpen}
+                    onClose={() => setUpdateOpen(false)}
+                    onUpdated={onChanged}
+                />
+            )}
         </GreyRowBox>
     );
 };
@@ -233,6 +282,7 @@ export default () => {
                             <NodeRow
                                 key={node.uuid}
                                 node={node}
+                                release={data.release}
                                 onRevoke={() => revoke(node.uuid)}
                                 onChanged={() => mutate()}
                             />

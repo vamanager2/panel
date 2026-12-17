@@ -1,5 +1,17 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { store } from '@/state';
+import { history } from '@/components/history';
+
+declare module 'axios' {
+    interface AxiosRequestConfig {
+        /**
+         * Show the loading bar at the top of the page for this request. When left out, it shows for
+         * changes (POST, PUT, PATCH, DELETE) and for loads started by opening a page, and stays hidden
+         * for background refreshes: polling, refetching when the tab regains focus, and so on.
+         */
+        progress?: boolean;
+    }
+}
 
 const http: AxiosInstance = axios.create({
     withCredentials: true,
@@ -11,8 +23,36 @@ const http: AxiosInstance = axios.create({
     },
 });
 
+// A GET this soon after opening a page is that page loading; anything later is a silent refresh.
+const PAGE_LOAD_WINDOW_MS = 2000;
+let lastNavigation = Date.now();
+history.listen(() => {
+    lastNavigation = Date.now();
+});
+
+const wantsProgress = (req: AxiosRequestConfig): boolean => {
+    if (req.progress !== undefined) return req.progress;
+    if (req.url?.endsWith('/resources')) return false;
+    if ((req.method || 'get').toLowerCase() !== 'get') return true;
+
+    return Date.now() - lastNavigation < PAGE_LOAD_WINDOW_MS;
+};
+
+const SHOWN = '__vmProgressShown';
+let inFlight = 0;
+
+const finished = (config?: AxiosRequestConfig) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (!config || !(config as any)[SHOWN]) return;
+    inFlight = Math.max(0, inFlight - 1);
+    if (inFlight === 0) store.getActions().progress.setComplete();
+};
+
 http.interceptors.request.use((req) => {
-    if (!req.url?.endsWith('/resources')) {
+    if (wantsProgress(req)) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (req as any)[SHOWN] = true;
+        inFlight++;
         store.getActions().progress.startContinuous();
     }
 
@@ -21,14 +61,12 @@ http.interceptors.request.use((req) => {
 
 http.interceptors.response.use(
     (resp) => {
-        if (!resp.request?.url?.endsWith('/resources')) {
-            store.getActions().progress.setComplete();
-        }
+        finished(resp.config);
 
         return resp;
     },
     (error) => {
-        store.getActions().progress.setComplete();
+        finished(error?.config);
 
         throw error;
     }

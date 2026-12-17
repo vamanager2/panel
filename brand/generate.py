@@ -5,9 +5,12 @@ Generates the VAManager 2.0 icon set from the pixel grids below.
     python3 brand/generate.py        (run from the panel repo root, needs Pillow)
 
 Outputs:
-    public/assets/brand/icon.svg        vector icon (32x32 grid, crisp edges)
-    public/assets/brand/icon-16.svg     16x16 grid variant for tiny sizes
+    public/favicons/icon.svg            vector icon (32x32 grid, crisp edges); also the navbar/login logo
+    public/favicons/icon-16.svg         16x16 grid variant for tiny sizes
     public/favicons/*.png, favicon.ico  raster favicons (nearest-neighbour only)
+
+Everything goes in public/favicons, which is tracked in git. public/assets is build output (gitignored,
+rebuilt by webpack), so files written there never reach the Docker image.
 
 The 32px grid is the original VAManager "V" icon; the 2.0 badge is added on top.
 All artwork is original; no third-party assets.
@@ -166,11 +169,6 @@ def main() -> None:
     for rows, name in ((px32, "32"), (px16, "16")):
         assert all(len(r) == len(rows) for r in rows), f"{name}px grid is not square"
 
-    brand = ROOT / "public/assets/brand"
-    brand.mkdir(parents=True, exist_ok=True)
-    (brand / "icon.svg").write_text(to_svg(px32))
-    (brand / "icon-16.svg").write_text(to_svg(px16))
-
     im32, im16 = to_image(px32), to_image(px16)
     fav = ROOT / "public/favicons"
     for old in fav.glob("*"):
@@ -182,6 +180,7 @@ def main() -> None:
         scaled(im32, size).save(fav / name)
     im32.save(fav / "favicon.ico", sizes=[(16, 16), (32, 32)], append_images=[im16])
     (fav / "icon.svg").write_text(to_svg(px32))
+    (fav / "icon-16.svg").write_text(to_svg(px16))
     (fav / "manifest.json").write_text(
         '{\n  "name": "VAManager 2.0",\n  "short_name": "VAManager",\n'
         '  "icons": [\n'

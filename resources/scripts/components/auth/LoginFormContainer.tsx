@@ -37,7 +37,7 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
             <div css={[stonePanel, tw`md:flex md:gap-6 w-full p-6 mx-1`]}>
                 <div css={tw`flex-none select-none mb-6 md:mb-0 self-center`}>
                     <img
-                        src={'/assets/brand/icon.svg'}
+                        src={'/favicons/icon.svg'}
                         alt={'VAManager 2.0'}
                         css={tw`block w-24 md:w-32 mx-auto`}
                         style={{ imageRendering: 'pixelated' }}

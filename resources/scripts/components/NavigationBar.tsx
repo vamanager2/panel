@@ -56,7 +56,7 @@ export default () => {
                             'flex items-center gap-3 px-4 no-underline text-neutral-100 hover:text-accent-400 transition-colors duration-100'
                         }
                     >
-                        <img src={'/assets/brand/icon.svg'} alt={''} className={'w-8 h-8 pixelated'} />
+                        <img src={'/favicons/icon.svg'} alt={''} className={'w-8 h-8 pixelated'} />
                         <span className={'text-lg font-header whitespace-nowrap'}>{name}</span>
                     </Link>
                 </div>

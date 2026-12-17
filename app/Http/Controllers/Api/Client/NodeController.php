@@ -8,6 +8,7 @@ use Pterodactyl\Facades\Activity;
 use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
 use Pterodactyl\Services\Nodes\Pairing\NodePairingService;
 use Pterodactyl\Services\Nodes\Pairing\NodeRevocationService;
+use Pterodactyl\Services\Nodes\Updates\NodeReleaseRepository;
 use Pterodactyl\Transformers\Api\Client\PairedNodeTransformer;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -21,6 +22,7 @@ class NodeController extends ClientApiController
     public function __construct(
         private NodePairingService $pairing,
         private NodeRevocationService $revocation,
+        private NodeReleaseRepository $releases,
     ) {
         parent::__construct();
     }
@@ -35,7 +37,10 @@ class NodeController extends ClientApiController
 
         return $this->fractal->collection($query->get())
             ->transformWith($this->getTransformer(PairedNodeTransformer::class))
-            ->addMeta(['can_pair' => $this->canPair($request)])
+            ->addMeta([
+                'can_pair' => $this->canPair($request),
+                'node_release' => $this->releases->latest()['version'] ?? null,
+            ])
             ->toArray();
     }
 

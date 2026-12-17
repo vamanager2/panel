@@ -37,6 +37,9 @@ Route::prefix('/nodes')->group(function () {
     Route::put('/{uuid}/relay', [Client\NodeRelayController::class, 'update'])->where('uuid', '[0-9a-f-]{36}');
     Route::post('/{uuid}/relay/playit/link', [Client\NodeRelayController::class, 'linkPlayit'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:10,1');
     Route::delete('/{uuid}/relay/playit', [Client\NodeRelayController::class, 'unlinkPlayit'])->where('uuid', '[0-9a-f-]{36}');
+    Route::get('/{uuid}/update', [Client\NodeUpdateController::class, 'show'])->where('uuid', '[0-9a-f-]{36}');
+    Route::get('/{uuid}/update/installer', [Client\NodeUpdateController::class, 'installer'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:10,1');
+    Route::post('/{uuid}/update', [Client\NodeUpdateController::class, 'store'])->where('uuid', '[0-9a-f-]{36}')->middleware('throttle:5,1');
 });
 
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function () {
