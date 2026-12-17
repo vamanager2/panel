@@ -27,6 +27,8 @@ export interface PairedNode {
 export interface NodeList {
     nodes: PairedNode[];
     canPair: boolean;
+    /** The newest node release the Panel can send to Windows nodes. */
+    release: string | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,6 +62,7 @@ export const useNodes = (config?: ConfigInterface<NodeList, AxiosError>) => {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 nodes: data.data.map((d: any) => toPairedNode(d.attributes)),
                 canPair: Boolean(data.meta?.can_pair),
+                release: data.meta?.node_release || null,
             };
         },
         config

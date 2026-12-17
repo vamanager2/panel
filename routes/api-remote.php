@@ -9,6 +9,9 @@ Route::post('/sftp/auth', Remote\SftpAuthenticationController::class);
 Route::get('/servers', [Remote\Servers\ServerDetailsController::class, 'list']);
 Route::post('/servers/reset', [Remote\Servers\ServerDetailsController::class, 'resetState']);
 Route::post('/activity', Remote\ActivityProcessingController::class);
+Route::get('/node-releases/{version}/{name}', Remote\NodeReleaseController::class)
+    ->where(['version' => '[0-9A-Za-z.-]{5,64}', 'name' => '[A-Za-z0-9._-]{1,132}'])
+    ->middleware('throttle:10,1');
 
 Route::group(['prefix' => '/servers/{uuid}'], function () {
     Route::get('/', Remote\Servers\ServerDetailsController::class);

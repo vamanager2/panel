@@ -85,6 +85,12 @@ return [
         ],
     ],
 
+    // Releases the Panel sends to Windows nodes that update themselves: one folder per
+    // version with release.json and its installers (see NodeReleaseRepository).
+    'node_releases' => [
+        'path' => env('NODE_RELEASES_PATH', base_path('var/node-releases')),
+    ],
+
     'installer' => [
         // Where install-node.sh downloads node releases (vamanager2-node binaries,
         // vamanager2-fetch-agents.sh, the systemd unit and SHA256SUMS).
